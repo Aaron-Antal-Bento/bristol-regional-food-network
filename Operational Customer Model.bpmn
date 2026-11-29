@@ -91,7 +91,7 @@
     <bpmn:sequenceFlow id="Flow_0f0soqh" sourceRef="Activity_1g11bch" targetRef="Activity_0enadfd" />
     <bpmn:serviceTask id="Activity_0vjawjw" name="Request product catalogue">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="request-product-catalogue" />
+        <zeebe:taskDefinition type="request-product-catalogue" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_08u6b1f</bpmn:incoming>
       <bpmn:incoming>Flow_0ma9h2d</bpmn:incoming>
@@ -285,7 +285,7 @@
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1nxgiay" sourceRef="Activity_0vjawjw" targetRef="Gateway_1r9rclm" />
     <bpmn:sequenceFlow id="Flow_0o2ln46" name="Yes" sourceRef="Gateway_1r9rclm" targetRef="Activity_1qusdwx">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=catalogueReceived=true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:exclusiveGateway id="Gateway_1r9rclm" name="Catalogue received successfully?">
       <bpmn:incoming>Flow_1nxgiay</bpmn:incoming>
@@ -293,7 +293,7 @@
       <bpmn:outgoing>Flow_0ma9h2d</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_0ma9h2d" name="No" sourceRef="Gateway_1r9rclm" targetRef="Activity_0vjawjw">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=false</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=catalogueReceived=false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:serviceTask id="Activity_1qusdwx" name="Provide product catalogue and details">
       <bpmn:extensionElements>
@@ -797,6 +797,11 @@
         <dc:Bounds x="1270" y="1420" width="600" height="60" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssociation_0deotp1_di" bpmnElement="DataInputAssociation_0deotp1">
+        <di:waypoint x="75" y="860" />
+        <di:waypoint x="-340" y="860" />
+        <di:waypoint x="-340" y="1230" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_0hwt26x_di" bpmnElement="DataInputAssociation_0hwt26x">
         <di:waypoint x="195" y="638" />
         <di:waypoint x="270" y="562" />
@@ -810,11 +815,6 @@
         <di:waypoint x="1110" y="750" />
         <di:waypoint x="110" y="750" />
         <di:waypoint x="110" y="826" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_0deotp1_di" bpmnElement="DataInputAssociation_0deotp1">
-        <di:waypoint x="75" y="860" />
-        <di:waypoint x="-340" y="860" />
-        <di:waypoint x="-340" y="1230" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0f6jqtx_di" bpmnElement="DataOutputAssociation_0f6jqtx">
         <di:waypoint x="2210" y="780" />
