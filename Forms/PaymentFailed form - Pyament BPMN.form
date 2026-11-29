@@ -27,7 +27,7 @@
       "id": "Field_0c387d0"
     },
     {
-      "label": "Continue?",
+      "label": "YES?",
       "type": "checkbox",
       "layout": {
         "row": "Row_04tu80x",
@@ -36,6 +36,16 @@
       "id": "Field_0r89ewl",
       "key": "continueOrder",
       "defaultValue": true
+    },
+    {
+      "label": "NO?",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0rrf722",
+        "columns": null
+      },
+      "id": "Field_0kv2nga",
+      "key": "checkbox_psabhe"
     },
     {
       "label": "Submit",

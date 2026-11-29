@@ -366,6 +366,7 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1ehvfvt_di" bpmnElement="Activity_0iqmoll">
         <dc:Bounds x="150" y="730" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1dj1y58_di" bpmnElement="Event_1dj1y58">
         <dc:Bounds x="402" y="752" width="36" height="36" />

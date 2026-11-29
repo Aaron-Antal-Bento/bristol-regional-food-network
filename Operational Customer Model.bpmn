@@ -91,11 +91,16 @@
     <bpmn:sequenceFlow id="Flow_0f0soqh" sourceRef="Activity_1g11bch" targetRef="Activity_0enadfd" />
     <bpmn:serviceTask id="Activity_0vjawjw" name="Request product catalogue">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="request-catalogue" />
+        <zeebe:taskDefinition type="request-product-catalogue" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_08u6b1f</bpmn:incoming>
       <bpmn:incoming>Flow_0ma9h2d</bpmn:incoming>
       <bpmn:outgoing>Flow_1nxgiay</bpmn:outgoing>
+      <bpmn:property id="Property_0fkgyhg" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0deotp1">
+        <bpmn:sourceRef>DataStoreReference_01zuows</bpmn:sourceRef>
+        <bpmn:targetRef>Property_0fkgyhg</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_1yov4kz" name="Return the user to their basket">
       <bpmn:extensionElements>
@@ -292,15 +297,10 @@
     </bpmn:sequenceFlow>
     <bpmn:serviceTask id="Activity_1qusdwx" name="Provide product catalogue and details">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="provide-catalogue" />
+        <zeebe:taskDefinition type="provide-product-catalogue" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0o2ln46</bpmn:incoming>
       <bpmn:outgoing>Flow_0qc0hyu</bpmn:outgoing>
-      <bpmn:property id="Property_0gr1wtx" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_0deotp1">
-        <bpmn:sourceRef>DataStoreReference_01zuows</bpmn:sourceRef>
-        <bpmn:targetRef>Property_0gr1wtx</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:dataStoreReference id="DataStoreReference_01zuows" name="Products">
       <bpmn:extensionElements>
@@ -405,6 +405,7 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1dmljby_di" bpmnElement="Activity_0vjawjw">
         <dc:Bounds x="-368" y="1230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1rq1ch5_di" bpmnElement="Activity_1yov4kz">
         <dc:Bounds x="260" y="1230" width="100" height="80" />
@@ -515,7 +516,7 @@
       <bpmndi:BPMNShape id="BPMNShape_0t2heay" bpmnElement="DataStoreReference_01zuows">
         <dc:Bounds x="75" y="826" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="21" y="844" width="44" height="14" />
+          <dc:Bounds x="78" y="883" width="44" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0pvrsf4_di" bpmnElement="Activity_14lku48">
@@ -811,9 +812,9 @@
         <di:waypoint x="110" y="826" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_0deotp1_di" bpmnElement="DataInputAssociation_0deotp1">
-        <di:waypoint x="100" y="876" />
-        <di:waypoint x="100" y="1270" />
-        <di:waypoint x="20" y="1270" />
+        <di:waypoint x="75" y="860" />
+        <di:waypoint x="-340" y="860" />
+        <di:waypoint x="-340" y="1230" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0f6jqtx_di" bpmnElement="DataOutputAssociation_0f6jqtx">
         <di:waypoint x="2210" y="780" />
