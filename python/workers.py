@@ -194,6 +194,7 @@ async def create_marketplace_order(job: ConnectedJobContext) -> dict[str, object
         "message": "Marketplace order created successfully."
     }   
 
+
 # Split into producer specific orders
 async def split_into_producer_orders(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
@@ -217,6 +218,7 @@ async def split_into_producer_orders(job: ConnectedJobContext) -> dict[str, obje
         "message": "Producer orders created successfully."
     }
 
+
 # Confirm overall market order
 async def confirm_market_order(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
@@ -232,6 +234,7 @@ async def confirm_market_order(job: ConnectedJobContext) -> dict[str, object]:
     return {
         "message": "Market order confirmed successfully."
     }
+
 
 # Update inventory and reserved stock
 async def update_inventory_and_reserved_stock(job: ConnectedJobContext) -> dict[str, object]:
@@ -301,8 +304,6 @@ async def calculate_market_commission(job: ConnectedJobContext) -> dict[str, obj
     }
 
 
-
-
 # increment-producer-index
 async def increment_producer_index(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
@@ -320,6 +321,7 @@ async def increment_producer_index(job: ConnectedJobContext) -> dict[str, object
         "newProducerIndex": new_producer_index,
         "message": "Producer index incremented successfully."
     }
+
 
 # pay-single-producer
 async def pay_single_producer(job: ConnectedJobContext) -> dict[str, object]:
@@ -341,6 +343,7 @@ async def pay_single_producer(job: ConnectedJobContext) -> dict[str, object]:
         "message": "Payment to producer processed successfully."
     }
 
+
 # create-financial-audit
 async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
@@ -360,6 +363,7 @@ async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
         "auditCreated": audit_result,
         "message": "Financial audit created successfully."
     }
+
 
 # display-successful-payment-message
 async def display_successful_payment_message(job: ConnectedJobContext) -> dict[str, object]:
