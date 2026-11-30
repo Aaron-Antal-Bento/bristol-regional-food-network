@@ -302,22 +302,23 @@ async def calculate_market_commission(job: ConnectedJobContext) -> dict[str, obj
 
 
 
-# increment-vendor-index
-async def increment_vendor_index(job: ConnectedJobContext) -> dict[str, object]:
+
+# increment-producer-index
+async def increment_producer_index(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
-        f"Processing increment-vendor-index job: {job.job_key}"
+        f"Processing increment-producer-index job: {job.job_key}"
     )
 
-    # Retrieve the current vendor index from the job variables
-    current_vendor_index = job.variables.get("currentVendorIndex", 0)
+    # Retrieve the current producer index from the job variables
+    current_producer_index = job.variables.get("currentProducerIndex", 0)
 
-    # Increment the vendor index
-    new_vendor_index = current_vendor_index + 1
+    # Increment the producer index
+    new_producer_index = current_producer_index + 1
 
-    job.log.info(f"Vendor index incremented from {current_vendor_index} to {new_vendor_index}")
+    job.log.info(f"Producer index incremented from {current_producer_index} to {new_producer_index}")
     return {
-        "newVendorIndex": new_vendor_index,
-        "message": "Vendor index incremented successfully."
+        "newProducerIndex": new_producer_index,
+        "message": "Producer index incremented successfully."
     }
 
 # pay-single-producer
@@ -375,6 +376,25 @@ async def display_successful_payment_message(job: ConnectedJobContext) -> dict[s
         "message": "Payment successful message displayed to user."
     }
 
+
+# select-producer-index
+async def select_producer_index(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing select-producer-index job: {job.job_key}"
+    )
+
+    # Retrieve the list of producers from the job variables
+    producers = job.variables.get("producers", [])
+
+    # Here you would typically select a producer index based on some criteria
+    # Example: selected_index = select_producer_based_on_criteria(producers)
+    selected_index = 0  # Placeholder selected index
+
+    job.log.info(f"Producer index selected: {selected_index}")
+    return {
+        "selectedProducerIndex": selected_index,
+        "message": "Producer index selected successfully."
+    }
 
 
 def register_workers(client: CamundaAsyncClient) -> None:
@@ -492,12 +512,12 @@ def register_workers(client: CamundaAsyncClient) -> None:
 
     client.create_job_worker(
         config=WorkerConfig(
-            job_type="increment-vendor-index",
+            job_type="increment-producer-index",
             job_timeout_milliseconds=10_000,
             max_concurrent_jobs=5,
-            worker_name="increment-vendor-index-worker",
+            worker_name="increment-producer-index-worker",
         ),
-        callback=increment_vendor_index,
+        callback=increment_producer_index,
     )
 
     client.create_job_worker(
@@ -529,3 +549,14 @@ def register_workers(client: CamundaAsyncClient) -> None:
         ),
         callback=display_successful_payment_message,
     )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="select-producer-index",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="select-producer-index-worker",
+        ),
+        callback=select_producer_index,
+    )
+
