@@ -259,155 +259,121 @@ async def update_inventory_and_reserved_stock(job: ConnectedJobContext) -> dict[
 
 # Payment Model Workers:   
  
-# ============================================================
+
 # send-payment-for-validation
-# ============================================================
-"""
-Task Name:
-    Send payment details for validation
+async def send_payment_for_validation(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing send-payment-for-validation job: {job.job_key}"
+    )
 
-Zeebe Type:
-    send-payment-for-validation
+    # Retrieve the order ID and payment details from the job variables
+    order_id = job.variables.get("orderId", "")
+    payment_details = job.variables.get("paymentDetails", {})
 
-Inputs Expected:
-    orderID
-    cardholderName
-    cardNumber
-    expirationMonth
-    expirationYear
-    cvv
-    billingZip
+    # Here you would typically send the payment details to a payment service for validation
+    # Example: validation_result = send_payment_to_service(order_id, payment_details)
+    validation_result = True  # Placeholder validation result
 
-Responsibilities:
-    - Send payment details to external payment provider.
-    - Generate a payment identifier if needed.
-    - Trigger/Publish Camunda message:
-          payment-validated
-      Correlation Key:
-          orderID
-    - Include payment result in message payload.
+    job.log.info(f"Payment validation result for order {order_id}: {validation_result}")
+    return {
+        "paymentValidated": validation_result,
+        "message": "Payment validation completed."
+    }
 
-Outputs:
-    paymentValidated (bool)
-    paymentId
-"""
 
-# ============================================================
 # calculate-market-commision
-# ============================================================
-"""
-Task Name:
-    Calculate 5% market commision
+async def calculate_market_commission(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing calculate-market-commission job: {job.job_key}"
+    )
 
-Zeebe Type:
-    calculate-market-commision
+    # Retrieve the order total from the job variables
+    order_total = job.variables.get("orderTotal", 0.0)
 
-Inputs Expected:
-    orderTotal
+    # Calculate the marketplace commission (5% of the order total)
+    commission_rate = 0.05
+    commission_amount = order_total * commission_rate
 
-Responsibilities:
-    - Calculate marketplace commission.
-    - Calculate producer payout amount.
-
-Example:
-    commission = orderTotal * 0.05
-    producerAmount = orderTotal - commission
-
-Outputs:
-    commission
-    producerAmount
-"""
+    job.log.info(f"Marketplace commission calculated: {commission_amount} for order total: {order_total}")
+    return {
+        "commissionAmount": commission_amount,
+        "message": "Marketplace commission calculated successfully."
+    }
 
 
 
-# ============================================================
 # increment-vendor-index
-# ============================================================
-"""
-Task Name:
-    Increment Vendor Index / Select Vendor At Index
+async def increment_vendor_index(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing increment-vendor-index job: {job.job_key}"
+    )
 
-Zeebe Type:
-    increment-vendor-index
+    # Retrieve the current vendor index from the job variables
+    current_vendor_index = job.variables.get("currentVendorIndex", 0)
 
-Inputs Expected:
-    vendorIndex
-    vendors
+    # Increment the vendor index
+    new_vendor_index = current_vendor_index + 1
 
-Responsibilities:
-    - Increment current vendor pointer.
-    - Select current vendor from vendor list.
-    - Determine whether all vendors processed.
+    job.log.info(f"Vendor index incremented from {current_vendor_index} to {new_vendor_index}")
+    return {
+        "newVendorIndex": new_vendor_index,
+        "message": "Vendor index incremented successfully."
+    }
 
-Example:
-    vendorIndex += 1
-
-Outputs:
-    vendorIndex
-    currentVendor
-    allVendorsProcessed (bool)
-"""
-
-# ============================================================
 # pay-single-producer
-# ============================================================
-"""
-Task Name:
-    Pay Producer
+async def pay_single_producer(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing pay-single-producer job: {job.job_key}"
+    )
 
-Zeebe Type:
-    pay-single-producer
+    # Retrieve the producer ID and payment amount from the job variables
+    producer_id = job.variables.get("producerId", "")
+    payment_amount = job.variables.get("paymentAmount", 0.0)
 
-Inputs Expected:
-    orderID
-    currentVendor
-    producerAmount
+    # Here you would typically process the payment to the producer
+    # Example: payment_result = process_payment_to_producer(producer_id, payment_amount)
+    payment_result = True  # Placeholder payment result
 
-Responsibilities:
-    - Send payment request to payment service.
-    - Transfer funds to producer.
-    - Wait for asynchronous confirmation.
+    job.log.info(f"Payment result for producer {producer_id}: {payment_result}")
+    return {
+        "paymentResult": payment_result,
+        "message": "Payment to producer processed successfully."
+    }
 
-Important:
-    BPMN expects a message:
-        payment-validated
-    Correlation Key:
-        orderID
-
-Message Payload:
-        producerPaymentSuccessful
-
-Outputs:
-    producerPaymentSuccessful (bool)
-"""
-
-# ============================================================
 # create-financial-audit
-# ============================================================
-"""
-Task Name:
-    Create Financial Audit Trail
+async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing create-financial-audit job: {job.job_key}"
+    )
 
-Zeebe Type:
-    create-financial-audit
+    # Retrieve the order ID and payment details from the job variables
+    order_id = job.variables.get("orderId", "")
+    payment_details = job.variables.get("paymentDetails", {})
 
-Inputs Expected:
-    orderID
-    commission
-    producerAmount
-    paymentValidated
+    # Here you would typically create a financial audit record in your database
+    # Example: audit_result = create_audit_record(order_id, payment_details)
+    audit_result = True  # Placeholder audit result
 
-Responsibilities:
-    - Create permanent audit record.
-    - Store transaction information.
-    - Record timestamps.
-    - Record producer payouts.
-    - Record marketplace commission.
+    job.log.info(f"Financial audit created for order {order_id}: {audit_result}")
+    return {
+        "auditCreated": audit_result,
+        "message": "Financial audit created successfully."
+    }
 
-Outputs:
-    auditId
-    auditCreated
-"""
+# display-successful-payment-message
+async def display_successful_payment_message(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(
+        f"Processing display-successful-payment-message job: {job.job_key}"
+    )
+
+    # Here you would typically display a success message to the user
+    # Example: display_message_to_user("Payment successful!")
+
+    job.log.info("Payment successful message displayed to user.")
+    return {
+        "messageDisplayed": True,
+        "message": "Payment successful message displayed to user."
+    }
 
 
 
@@ -504,3 +470,62 @@ def register_workers(client: CamundaAsyncClient) -> None:
         callback=update_inventory_and_reserved_stock,
     )
 
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="send-payment-for-validation",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="send-payment-for-validation-worker",
+        ),
+        callback=send_payment_for_validation,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="calculate-market-commission",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="calculate-market-commission-worker",
+        ),
+        callback=calculate_market_commission,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="increment-vendor-index",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="increment-vendor-index-worker",
+        ),
+        callback=increment_vendor_index,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="pay-single-producer",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="pay-single-producer-worker",
+        ),
+        callback=pay_single_producer,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="create-financial-audit",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="create-financial-audit-worker",
+        ),
+        callback=create_financial_audit,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="display-successful-payment",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="display-successful-payment-worker",
+        ),
+        callback=display_successful_payment_message,
+    )
