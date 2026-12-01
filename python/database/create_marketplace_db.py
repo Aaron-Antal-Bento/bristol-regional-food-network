@@ -207,9 +207,10 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 product_id INTEGER NOT NULL,
                 quantity INTEGER NOT NULL CHECK (quantity > 0),
                 unit_price REAL NOT NULL CHECK (unit_price >= 0),
-                supplier_id TEXT,
+                producer_id INTEGER NOT NULL,
                 FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-                FOREIGN KEY (product_id) REFERENCES products(id)
+                FOREIGN KEY (product_id) REFERENCES products(id),
+                FOREIGN KEY (producer_id) REFERENCES producers(id)
             );
 
             CREATE TABLE payments (
@@ -247,6 +248,8 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 ON products(name);
             CREATE INDEX idx_order_items_order
                 ON order_items(order_id);
+            CREATE INDEX idx_order_items_producer
+                ON order_items(producer_id);
             CREATE INDEX idx_payments_order
                 ON payments(order_id);
             CREATE INDEX idx_audits_reference
