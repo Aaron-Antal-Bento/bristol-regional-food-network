@@ -30,6 +30,7 @@ It can be difficult for people and organisations to find and buy food from local
 
 ## who is this project for 
 
+{talk about the pepole this project is for and who is going to use it}
 
 ## proposed services 
 {Featcher or servies}
@@ -40,6 +41,7 @@ It can be difficult for people and organisations to find and buy food from local
 
 ## Project files 
 
+{just put here how the files are structured and a short bit about what they do} 
 
 ## Project status 
 
@@ -48,6 +50,14 @@ It can be difficult for people and organisations to find and buy food from local
 - planning
 - development
 - Compleated
+
+## Management 
+
+{Sprint 1 with mile stones}
+
+{Sprint 2 with mile stones}
+
+{Sprint 3 with mile stones}
 
 ## Involment team 
 
