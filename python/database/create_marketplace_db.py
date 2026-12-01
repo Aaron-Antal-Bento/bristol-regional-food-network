@@ -91,6 +91,34 @@ PRODUCTS = [
     ("Vegan Grated Cheese 200g", "Dairy-free grated alternative", 15, 2.65, "Plant-Based", "200g"),
 ]
 
+# name, description, location, email
+PRODUCERS = [
+    ("Avon Valley Farm", "Family-run farm producing meat and poultry",
+     "Bath, Somerset", "hello@avonvalley.example"),
+    ("Severn Fresh Fisheries", "Sustainably sourced fish and seafood",
+     "Portishead, Somerset", "orders@severnfresh.example"),
+    ("Mendip Dairy Co-operative", "Local dairy products and free-range eggs",
+     "Cheddar, Somerset", "sales@mendipdairy.example"),
+    ("Orchard Grove", "Seasonal fruit and vegetables",
+     "Stoke Gifford, Bristol", "hello@orchardgrove.example"),
+    ("Bristol Independent Foods", "Local bakery, pantry and plant-based goods",
+     "Bristol", "orders@bristolindependent.example"),
+]
+
+PRODUCER_BY_CATEGORY = {
+    "Meat": "Avon Valley Farm",
+    "Fish & Seafood": "Severn Fresh Fisheries",
+    "Dairy & Eggs": "Mendip Dairy Co-operative",
+    "Fruit": "Orchard Grove",
+    "Vegetables": "Orchard Grove",
+    "Bakery": "Bristol Independent Foods",
+    "Pantry & Grains": "Bristol Independent Foods",
+    "Frozen": "Bristol Independent Foods",
+    "Drinks": "Bristol Independent Foods",
+    "Condiments & Sauces": "Bristol Independent Foods",
+    "Plant-Based": "Bristol Independent Foods",
+}
+
 
 # Mock audit entries. These are illustrative records, not real financial data.
 # Fields: reference, type, amount, currency, status, description, performed_by
@@ -129,6 +157,15 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 name TEXT NOT NULL UNIQUE
             );
 
+            CREATE TABLE producers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                description TEXT,
+                location TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
             CREATE TABLE products (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 sku TEXT NOT NULL UNIQUE,
@@ -143,12 +180,50 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                     ),
                 price REAL NOT NULL CHECK (price >= 0),
                 category_id INTEGER NOT NULL,
+                producer_id INTEGER NOT NULL,
                 unit TEXT NOT NULL,
                 is_active INTEGER NOT NULL DEFAULT 1
                     CHECK (is_active IN (0, 1)),
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (category_id) REFERENCES categories(id)
+                FOREIGN KEY (category_id) REFERENCES categories(id),
+                FOREIGN KEY (producer_id) REFERENCES producers(id)
+            );
+
+            CREATE TABLE orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_reference TEXT NOT NULL UNIQUE,
+                customer_details TEXT,
+                status TEXT NOT NULL DEFAULT 'Created'
+                    CHECK (status IN ('Created', 'Confirmed', 'Cancelled')),
+                total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE order_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER NOT NULL,
+                product_id INTEGER NOT NULL,
+                quantity INTEGER NOT NULL CHECK (quantity > 0),
+                unit_price REAL NOT NULL CHECK (unit_price >= 0),
+                supplier_id TEXT,
+                FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+                FOREIGN KEY (product_id) REFERENCES products(id)
+            );
+
+            CREATE TABLE payments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                payment_reference TEXT NOT NULL UNIQUE,
+                order_id INTEGER NOT NULL,
+                amount REAL NOT NULL CHECK (amount >= 0),
+                currency TEXT NOT NULL DEFAULT 'GBP',
+                payment_method TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Pending'
+                    CHECK (status IN ('Pending', 'Completed', 'Failed', 'Refunded')),
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (order_id) REFERENCES orders(id)
             );
 
             CREATE TABLE financial_audits (
@@ -166,8 +241,14 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
 
             CREATE INDEX idx_products_category
                 ON products(category_id);
+            CREATE INDEX idx_products_producer
+                ON products(producer_id);
             CREATE INDEX idx_products_name
                 ON products(name);
+            CREATE INDEX idx_order_items_order
+                ON order_items(order_id);
+            CREATE INDEX idx_payments_order
+                ON payments(order_id);
             CREATE INDEX idx_audits_reference
                 ON financial_audits(transaction_reference);
             CREATE INDEX idx_audits_type
@@ -185,12 +266,21 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 p.reserved_quantity,
                 (p.quantity - p.reserved_quantity) AS available_quantity,
                 p.price,
+                p.producer_id,
                 c.name AS category,
                 p.unit,
                 p.is_active
             FROM products AS p
             JOIN categories AS c ON c.id = p.category_id;
         """)
+
+        connection.executemany("""
+            INSERT INTO producers (name, description, location, email)
+            VALUES (?, ?, ?, ?)
+        """, PRODUCERS)
+        producer_ids = dict(connection.execute(
+            "SELECT name, id FROM producers"
+        ).fetchall())
 
         category_names = sorted({product[4] for product in PRODUCTS})
         connection.executemany(
@@ -214,15 +304,16 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 0,  # All products start with no reserved stock.
                 price,
                 category_ids[category],
+                producer_ids[PRODUCER_BY_CATEGORY[category]],
                 unit,
             ))
 
         connection.executemany("""
             INSERT INTO products (
                 sku, name, description, quantity, reserved_quantity,
-                price, category_id, unit
+                price, category_id, producer_id, unit
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, product_rows)
 
         connection.executemany("""
@@ -244,12 +335,16 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
         audit_count = connection.execute(
             "SELECT COUNT(*) FROM financial_audits"
         ).fetchone()[0]
+        producer_count = connection.execute(
+            "SELECT COUNT(*) FROM producers"
+        ).fetchone()[0]
         reserved_total = connection.execute(
             "SELECT COALESCE(SUM(reserved_quantity), 0) FROM products"
         ).fetchone()[0]
 
     print(f"Database created: {database_path.resolve()}")
     print(f"Categories: {category_count}")
+    print(f"Producers: {producer_count}")
     print(f"Products: {product_count}")
     print(f"Financial audit records: {audit_count}")
     print(f"Total reserved quantity: {reserved_total}")
