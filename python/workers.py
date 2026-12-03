@@ -46,6 +46,7 @@ def _basket_quantity(value: Any, source: str) -> int:
 
 # Customer Model Workers:
 
+# Get all product categories
 async def get_product_categories(
     job: ConnectedJobContext,
 ) -> dict[str, object]:
@@ -64,6 +65,7 @@ async def get_product_categories(
     }
 
 
+# Get filtered product catalogue
 async def request_product_catalogue(
     job: ConnectedJobContext,
 ) -> dict[str, object]:
@@ -100,6 +102,7 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
     if customer_basket is None:
         customer_basket = []
 
+    # Keep the input shape and product-id key used by the caller.
     basket_container: dict[str, Any] | None = None
     if isinstance(customer_basket, dict):
         basket_container = dict(customer_basket)
@@ -114,10 +117,15 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
     basket_product_key = "product_id" if basket_container is not None else "id"
     basket: list[dict[str, Any]] = []
     item_positions: dict[int, int] = {}
+
+    # Normalize existing entries and combine any duplicate products.
     for existing_item in existing_items:
         if not isinstance(existing_item, dict):
             raise ValueError("Every customerBasket item must be an object.")
-        raw_product_id = existing_item.get("id", existing_item.get("product_id"))
+        raw_product_id = existing_item.get(
+            "id",
+            existing_item.get("product_id"),
+        )
         product_id = _basket_product_id(raw_product_id, "customerBasket")
         quantity = _basket_quantity(existing_item.get("quantity"), "customerBasket")
         if quantity < 0:
@@ -135,16 +143,16 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
         item_positions[product_id] = len(basket)
         basket.append(normalized_item)
 
+    # Apply only checked selections with a positive quantity.
     added_quantity = 0
+    selection_fields = {
+        "id",
+        "product_id",
+        "selectedQuantity"
+    }
     for selection in basket_selection:
         if not isinstance(selection, dict):
             raise ValueError("Every basketSelection item must be an object.")
-
-        add_to_basket = selection.get("addToBasket", False)
-        if not isinstance(add_to_basket, bool):
-            raise ValueError("addToBasket must be a boolean.")
-        if not add_to_basket:
-            continue
 
         quantity = _basket_quantity(
             selection.get("selectedQuantity"),
@@ -163,12 +171,7 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
             basket_item = {
                 key: value
                 for key, value in selection.items()
-                if key not in {
-                    "id",
-                    "product_id",
-                    "selectedQuantity",
-                    "addToBasket",
-                }
+                if key not in selection_fields
             }
             basket_item[basket_product_key] = product_id
             basket_item["quantity"] = quantity
@@ -178,6 +181,20 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
             basket[position]["quantity"] += quantity
         added_quantity += quantity
 
+    # Refresh price and available stock for every item, including existing rows.
+    products = db.get_products_by_ids(item_positions)
+    missing_product_ids = sorted(set(item_positions) - products.keys())
+    if missing_product_ids:
+        raise db.ProductNotFoundError(
+            f"Products not found in customer basket: {missing_product_ids}"
+        )
+
+    for product_id, position in item_positions.items():
+        product = products[product_id]
+        basket[position]["price"] = product["price"]
+        basket[position]["availableQuantity"] = product["available_quantity"]
+
+    # Return the basket in the same list-or-object shape it arrived in.
     if basket_container is not None:
         basket_container["user_basket"] = basket
         if "item_count" in basket_container:
