@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "6fa9222"
+    "version": "605227b"
   },
   "schemaVersion": 19,
   "id": "Form_0xcygfl",
@@ -141,16 +141,6 @@
           }
         },
         {
-          "label": "Add to basket",
-          "type": "checkbox",
-          "layout": {
-            "row": "Row_1tr52g0",
-            "columns": 5
-          },
-          "id": "Field_0t5qr4v",
-          "key": "addToBasket"
-        },
-        {
           "type": "separator",
           "layout": {
             "row": "Row_1am6n0q",
@@ -174,15 +164,25 @@
       "nonCollapsedItems": null
     },
     {
-      "label": "View basket",
-      "type": "checkbox",
+      "label": "Continue To Basket",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "true"
+        },
+        {
+          "label": "No",
+          "value": "false"
+        }
+      ],
+      "type": "radio",
       "layout": {
         "row": "Row_1to3xe9",
-        "columns": 3
+        "columns": null
       },
-      "id": "Field_1c1hudu",
+      "id": "Field_1wdvokv",
       "key": "viewBasket",
-      "defaultValue": true
+      "defaultValue": "true"
     },
     {
       "label": "Add to basket",

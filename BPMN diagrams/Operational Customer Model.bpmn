@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="6fa9222" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="605227b" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
   <bpmn:collaboration id="Collaboration_1f7ztue">
     <bpmn:participant id="Participant_05oq7d9" name="Marketplace" processRef="Process_0v37kd8" />
     <bpmn:participant id="Participant_0xgfuwt" name="Quality &#38; Traceability - Black-box Pool" />
@@ -58,7 +58,7 @@
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_00kex6g" name="Yes" sourceRef="Gateway_1jfjx0j" targetRef="Activity_13yk6it">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=continueToCheckout="true"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:exclusiveGateway id="Gateway_0lhixun" name="Does the customer want to proceed with the available products?">
       <bpmn:incoming>Flow_0xq37gb</bpmn:incoming>
@@ -167,6 +167,9 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_1mm1329" />
+        <zeebe:ioMapping>
+          <zeebe:output source="=continueToCheckout" target="continueToCheckout" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_04r6ar5</bpmn:incoming>
       <bpmn:incoming>Flow_1n58mxp</bpmn:incoming>
@@ -209,17 +212,17 @@
     </bpmn:userTask>
     <bpmn:sequenceFlow id="Flow_1o08er2" sourceRef="Activity_0mr4683" targetRef="Gateway_0b6h0rc" />
     <bpmn:sequenceFlow id="Flow_0qbzhiz" name="No" sourceRef="Gateway_0b6h0rc" targetRef="Activity_0eeqxoc">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=viewBasket=false</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=viewBasket="false"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1n58mxp" name="Yes" sourceRef="Gateway_0b6h0rc" targetRef="Activity_1jc2ny3">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=viewBasket=true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=viewBasket="true"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_04r6ar5" name="No" sourceRef="Gateway_1r8i2fp" targetRef="Activity_1jc2ny3">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_06ixz18" sourceRef="Activity_1jc2ny3" targetRef="Gateway_1jfjx0j" />
     <bpmn:sequenceFlow id="Flow_1uga1pa" name="No" sourceRef="Gateway_1jfjx0j" targetRef="Activity_0eeqxoc">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=false</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=continueToCheckout="false"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1qjz0y6" sourceRef="Activity_05gncp5" targetRef="Gateway_1r8i2fp" />
     <bpmn:sequenceFlow id="Flow_0ygx7vc" sourceRef="StartEvent_1" targetRef="Activity_065cmbu" />
@@ -350,7 +353,7 @@
           <zeebe:output source="=basketSelection" target="basketSelection" />
         </zeebe:ioMapping>
         <zeebe:properties>
-          <zeebe:property name="camundaModeler:exampleOutputJson" value="[&#10;  {&#10;    &#34;name&#34;: &#34;Butter Croissants 4 Pack&#34;,&#10;    &#34;id&#34;: &#34;33&#34;,&#10;    &#34;selectedQuantity&#34;: 2,&#10;    &#34;addToBasket&#34;: true&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Plain Bagels 5 Pack&#34;,&#10;    &#34;id&#34;: &#34;34&#34;,&#10;    &#34;selectedQuantity&#34;: 3,&#10;    &#34;addToBasket&#34;: true&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Sourdough Loaf&#34;,&#10;    &#34;id&#34;: &#34;31&#34;,&#10;    &#34;selectedQuantity&#34;: 0,&#10;    &#34;addToBasket&#34;: false&#10;  }&#10;]" />
+          <zeebe:property name="camundaModeler:exampleOutputJson" value="[&#10;  {&#10;    &#34;name&#34;: &#34;Butter Croissants 4 Pack&#34;,&#10;    &#34;id&#34;: &#34;33&#34;,&#10;    &#34;selectedQuantity&#34;: 2&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Plain Bagels 5 Pack&#34;,&#10;    &#34;id&#34;: &#34;34&#34;,&#10;    &#34;selectedQuantity&#34;: 3&#10;  },&#10;  {&#10;    &#34;name&#34;: &#34;Sourdough Loaf&#34;,&#10;    &#34;id&#34;: &#34;31&#34;,&#10;    &#34;selectedQuantity&#34;: 0&#10;  }&#10;]" />
         </zeebe:properties>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0o2ln46</bpmn:incoming>
