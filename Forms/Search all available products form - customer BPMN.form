@@ -1,0 +1,58 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "6fa9222"
+  },
+  "schemaVersion": 19,
+  "id": "Form_fytbh0m",
+  "components": [
+    {
+      "text": "### Product Inventory Portal",
+      "type": "text",
+      "id": "Heading_product_portal",
+      "layout": {
+        "row": "Row_0",
+        "col": 16
+      }
+    },
+    {
+      "label": "Search For Products",
+      "type": "textfield",
+      "id": "Field_searchQuery",
+      "key": "searchQuery",
+      "layout": {
+        "row": "Row_1",
+        "col": 8
+      }
+    },
+    {
+      "label": "Categories",
+      "type": "taglist",
+      "layout": {
+        "row": "Row_0esedmq",
+        "columns": null
+      },
+      "id": "Field_04nfnp9",
+      "key": "searchCategory",
+      "description": "Select product categories",
+      "valuesKey": "productCategories"
+    },
+    {
+      "label": "Search",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "Row_1ftbvgo",
+        "columns": null
+      },
+      "id": "Field_0ajzwkf",
+      "conditional": {
+        "hide": "=searchQuery=\"\""
+      }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}

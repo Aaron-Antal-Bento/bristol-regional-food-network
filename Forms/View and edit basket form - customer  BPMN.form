@@ -1,0 +1,150 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "6fa9222"
+  },
+  "schemaVersion": 19,
+  "id": "Form_1mm1329",
+  "components": [
+    {
+      "text": "### Shopping Basket & Checkout",
+      "type": "text",
+      "id": "Heading_title",
+      "layout": {
+        "row": "row1",
+        "col": 16
+      }
+    },
+    {
+      "label": "Basket Items",
+      "components": [
+        {
+          "label": "Product Name",
+          "type": "textfield",
+          "id": "Product_name",
+          "key": "name",
+          "layout": {
+            "row": "Row_0nvstdf",
+            "col": 8
+          }
+        },
+        {
+          "label": "Stock Status",
+          "type": "textfield",
+          "id": "Stock_status",
+          "key": "stockStatus",
+          "layout": {
+            "row": "Row_0nvstdf",
+            "col": 4
+          }
+        },
+        {
+          "label": "Unit Price",
+          "type": "number",
+          "id": "Unit_price",
+          "key": "price",
+          "decimalDigits": 2,
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "col": 5
+          }
+        },
+        {
+          "label": "Quantity",
+          "type": "number",
+          "id": "Quantity",
+          "key": "quantity",
+          "decimalDigits": 0,
+          "validate": {
+            "required": true,
+            "min": 1
+          },
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "col": 5
+          }
+        },
+        {
+          "label": "Item Subtotal",
+          "type": "number",
+          "id": "Item_subtotal",
+          "key": "subtotal",
+          "decimalDigits": 2,
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "col": 6
+          },
+          "readonly": false
+        }
+      ],
+      "showOutline": true,
+      "isRepeating": true,
+      "allowAddRemove": true,
+      "defaultRepetitions": 1,
+      "type": "dynamiclist",
+      "layout": {
+        "row": "Row_1oo7ub0",
+        "columns": null
+      },
+      "id": "Field_0lc6d94",
+      "path": "customerBasket",
+      "disableCollapse": true
+    },
+    {
+      "label": "Basket Subtotal",
+      "type": "number",
+      "id": "Basket_subtotal",
+      "key": "basketSubtotal",
+      "decimalDigits": 2,
+      "layout": {
+        "row": "row13",
+        "col": 5
+      }
+    },
+    {
+      "text": "##### Actions",
+      "type": "text",
+      "id": "Subheading_actions",
+      "layout": {
+        "row": "row15",
+        "col": 16
+      }
+    },
+    {
+      "label": "Clear Basket",
+      "action": "submit",
+      "type": "button",
+      "id": "Btn_clear_basket",
+      "layout": {
+        "row": "row17",
+        "col": 16
+      }
+    },
+    {
+      "label": "Continue Shopping",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "Row_1svtvr3",
+        "columns": null
+      },
+      "id": "Field_1b19za7",
+      "properties": { }
+    },
+    {
+      "label": "Proceed to Checkout",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "Row_1svtvr3",
+        "columns": null
+      },
+      "id": "Field_1ww2nm5",
+      "properties": { }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}
