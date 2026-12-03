@@ -31,6 +31,7 @@ It can be difficult for people and organisations to find and buy food from local
 ## Who is this project for 
 
 - Local food producers who want to promote their products and manage orders
+{talk about the pepole this project is for and who is going to use it}
 
 - Bristol residents and households looking for fresh, locally produced food.
 
@@ -60,6 +61,7 @@ It can be difficult for people and organisations to find and buy food from local
 - I* SD model (easy read).txt – Easier-to-read model showing customers, producers, the marketplace, and payment services.
 
 - I* SD model (official layout).txt – The same model in its official layout.
+{just put here how the files are structured and a short bit about what they do} 
 
 ## Project status 
 
@@ -196,5 +198,14 @@ Who completed: Harry
 
 
 
+## Management 
+
+{Sprint 1 with mile stones}
+
+{Sprint 2 with mile stones}
+
+{Sprint 3 with mile stones}
+
+## Involment team 
 
 
