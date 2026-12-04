@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "5c6bc82"
+    "version": "8e29e09"
   },
   "schemaVersion": 19,
   "id": "Form_04rrac7",
@@ -170,8 +170,8 @@
           "value": "express"
         },
         {
-          "label": "Next-Day Air",
-          "value": "next_day"
+          "label": "Collection",
+          "value": "collection"
         }
       ],
       "type": "select",
@@ -183,18 +183,8 @@
       "layout": {
         "row": "row_ship_4",
         "col": 8
-      }
-    },
-    {
-      "subtype": "date",
-      "type": "datetime",
-      "id": "EstimatedDeliveryDate",
-      "key": "estimatedDeliveryDate",
-      "dateLabel": "Estimated Delivery Date",
-      "layout": {
-        "row": "row_ship_5",
-        "col": 16
-      }
+      },
+      "defaultValue": "standard"
     },
     {
       "text": "### Order Details",
@@ -206,47 +196,78 @@
       }
     },
     {
-      "label": "Product Name",
-      "type": "textfield",
-      "id": "ProductName",
-      "key": "productName",
+      "label": "Items",
+      "components": [
+        {
+          "label": "Product Name",
+          "type": "textfield",
+          "id": "ProductName",
+          "key": "name",
+          "layout": {
+            "row": "Row_1rha677",
+            "col": 12
+          },
+          "readonly": true,
+          "disabled": false
+        },
+        {
+          "label": "Quantity",
+          "type": "number",
+          "id": "Quantity",
+          "key": "quantity",
+          "decimalDigits": 0,
+          "layout": {
+            "row": "Row_1rha677",
+            "col": 4
+          },
+          "readonly": true,
+          "disabled": false
+        },
+        {
+          "label": "Unit Price",
+          "type": "number",
+          "id": "UnitPrice",
+          "key": "price",
+          "decimalDigits": 2,
+          "layout": {
+            "row": "Row_0ve16qo",
+            "col": 6
+          },
+          "disabled": false,
+          "readonly": true
+        },
+        {
+          "computeOn": "change",
+          "type": "expression",
+          "layout": {
+            "row": "Row_0ve16qo",
+            "columns": null
+          },
+          "id": "Field_0rugl9v",
+          "key": "itemSubtotal",
+          "expression": "=round up(this.price * this.quantity, 2)"
+        },
+        {
+          "text": "=\"Subtotal: £\" + string(this.itemSubtotal)\n",
+          "type": "text",
+          "layout": {
+            "row": "Row_0ve16qo",
+            "columns": null
+          },
+          "id": "Field_1839nxo"
+        }
+      ],
+      "showOutline": true,
+      "isRepeating": true,
+      "allowAddRemove": false,
+      "defaultRepetitions": 1,
+      "type": "dynamiclist",
       "layout": {
         "row": "row_item_1",
-        "col": 12
-      }
-    },
-    {
-      "label": "Quantity",
-      "type": "number",
-      "id": "Quantity",
-      "key": "quantity",
-      "decimalDigits": 0,
-      "layout": {
-        "row": "row_item_3",
-        "col": 4
-      }
-    },
-    {
-      "label": "Unit Price",
-      "type": "number",
-      "id": "UnitPrice",
-      "key": "unitPrice",
-      "decimalDigits": 2,
-      "layout": {
-        "row": "row_item_3",
-        "col": 6
-      }
-    },
-    {
-      "label": "Item Total Price",
-      "type": "number",
-      "id": "ItemTotalPrice",
-      "key": "itemTotalPrice",
-      "decimalDigits": 2,
-      "layout": {
-        "row": "row_item_3",
-        "col": 6
-      }
+        "columns": null
+      },
+      "id": "Field_0z0n2fk",
+      "path": "customerBasket"
     },
     {
       "text": "### Order Summary & Pricing",
@@ -258,29 +279,24 @@
       }
     },
     {
-      "label": "Subtotal",
-      "type": "number",
-      "id": "Subtotal",
-      "key": "subtotal",
-      "decimalDigits": 2,
+      "computeOn": "change",
+      "type": "expression",
       "layout": {
-        "row": "row_sum_1",
-        "col": 8
-      }
+        "row": "Row_0rcbhep",
+        "columns": null
+      },
+      "id": "Field_0w708pe",
+      "key": "orderTotal",
+      "expression": "=round up(sum(\n  for item in customerBasket\n  return item.price * item.quantity\n), 2)"
     },
     {
-      "label": "Total Amount Due",
-      "type": "number",
-      "id": "TotalAmountDue",
-      "key": "totalAmountDue",
-      "decimalDigits": 2,
-      "validate": {
-        "required": true
-      },
+      "text": "=\"Order Total: £\" + string(orderTotal)",
+      "type": "text",
       "layout": {
-        "row": "row_sum_3",
-        "col": 10
-      }
+        "row": "Row_0rcbhep",
+        "columns": null
+      },
+      "id": "Field_0xn99sg"
     },
     {
       "text": "### Terms & Declarations",
@@ -328,14 +344,25 @@
       }
     },
     {
-      "label": "Proceed to Payment",
-      "action": "submit",
-      "type": "button",
-      "id": "SubmitBtn",
+      "label": "Proceed to payment?",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "true"
+        },
+        {
+          "label": "No",
+          "value": "false"
+        }
+      ],
+      "type": "radio",
       "layout": {
         "row": "row_btn",
-        "col": 16
-      }
+        "columns": null
+      },
+      "id": "Field_0l5kugi",
+      "key": "confirmPayment",
+      "defaultValue": "true"
     }
   ],
   "generated": true,
