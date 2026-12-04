@@ -1,0 +1,222 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "605227b"
+  },
+  "schemaVersion": 19,
+  "id": "Form_1mm1329",
+  "components": [
+    {
+      "text": "### Shopping Basket & Checkout",
+      "type": "text",
+      "id": "Heading_title",
+      "layout": {
+        "row": "row1",
+        "col": 16
+      }
+    },
+    {
+      "label": "Basket Items",
+      "components": [
+        {
+          "label": "Product Name",
+          "type": "textfield",
+          "id": "Product_name",
+          "key": "name",
+          "layout": {
+            "row": "Row_0nvstdf",
+            "col": 8
+          },
+          "disabled": false,
+          "readonly": true
+        },
+        {
+          "label": "Stock",
+          "type": "textfield",
+          "id": "Stock_status",
+          "key": "availableQuantity",
+          "layout": {
+            "row": "Row_0nvstdf",
+            "col": 4
+          },
+          "disabled": false,
+          "readonly": true
+        },
+        {
+          "label": "Status",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0nvstdf",
+            "columns": null
+          },
+          "id": "Field_0a9zwpu",
+          "key": "textfield_kq938o",
+          "defaultValue": "available",
+          "conditional": {
+            "hide": "=this.availableQuantity < this.quantity"
+          },
+          "disabled": true
+        },
+        {
+          "label": "Status",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0nvstdf",
+            "columns": null
+          },
+          "id": "Field_1h0xlkz",
+          "key": "textfield_cbq3vi",
+          "defaultValue": "unavailable",
+          "conditional": {
+            "hide": "=this.availableQuantity >= this.quantity"
+          },
+          "disabled": true
+        },
+        {
+          "label": "Unit Price",
+          "type": "number",
+          "id": "Unit_price",
+          "key": "price",
+          "decimalDigits": 3,
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "col": 5
+          },
+          "readonly": true,
+          "appearance": {
+            "prefixAdorner": "£"
+          }
+        },
+        {
+          "label": "Quantity",
+          "type": "number",
+          "id": "Quantity",
+          "key": "quantity",
+          "validate": {
+            "required": true,
+            "min": 1
+          },
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "col": 5
+          }
+        },
+        {
+          "computeOn": "change",
+          "type": "expression",
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "columns": null
+          },
+          "id": "Field_1aojbo5",
+          "key": "itemSubtotal",
+          "expression": "=round up(this.price * this.quantity, 2)"
+        },
+        {
+          "text": "=\"Subtotal: £\" + string(this.itemSubtotal)\n",
+          "type": "text",
+          "layout": {
+            "row": "Row_1yo3ih2",
+            "columns": null
+          },
+          "id": "Field_06pru8p"
+        },
+        {
+          "type": "separator",
+          "layout": {
+            "row": "Row_1dl06s6",
+            "columns": null
+          },
+          "id": "Field_1bcclb6"
+        }
+      ],
+      "showOutline": true,
+      "isRepeating": true,
+      "allowAddRemove": false,
+      "defaultRepetitions": 1,
+      "type": "dynamiclist",
+      "layout": {
+        "row": "Row_1oo7ub0",
+        "columns": null
+      },
+      "id": "Field_0lc6d94",
+      "path": "customerBasket",
+      "disableCollapse": true
+    },
+    {
+      "computeOn": "change",
+      "type": "expression",
+      "layout": {
+        "row": "row13",
+        "columns": null
+      },
+      "id": "Field_0cyykyj",
+      "key": "basketTotal",
+      "expression": "=round up(sum(\n  for item in customerBasket\n  return item.price * item.quantity\n), 2)"
+    },
+    {
+      "text": "=\"Basket Total: £\" + string(basketTotal)",
+      "type": "text",
+      "layout": {
+        "row": "row13",
+        "columns": null
+      },
+      "id": "Field_18gotw2"
+    },
+    {
+      "text": "##### Actions",
+      "type": "text",
+      "id": "Subheading_actions",
+      "layout": {
+        "row": "row15",
+        "col": 16
+      }
+    },
+    {
+      "label": "Undo Basket Changes",
+      "action": "reset",
+      "type": "button",
+      "id": "Btn_clear_basket",
+      "layout": {
+        "row": "Row_1svtvr3",
+        "col": 16
+      }
+    },
+    {
+      "label": "Proceed To Checkout",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "true"
+        },
+        {
+          "label": "No",
+          "value": "false"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1svtvr3",
+        "columns": null
+      },
+      "id": "Field_0zo3mou",
+      "key": "continueToCheckout",
+      "defaultValue": "true"
+    },
+    {
+      "label": "Continue",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "Row_1svtvr3",
+        "columns": null
+      },
+      "id": "Field_1ww2nm5",
+      "properties": { }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}

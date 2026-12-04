@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "4c2418b"
+    "version": "6fa9222"
   },
   "schemaVersion": 19,
   "id": "Form_fytbh0m",
@@ -29,20 +29,15 @@
     },
     {
       "label": "Categories",
-      "values": [
-        {
-          "label": "Value",
-          "value": "value"
-        }
-      ],
-      "type": "select",
+      "type": "taglist",
       "layout": {
-        "row": "Row_0hotjzz",
+        "row": "Row_0esedmq",
         "columns": null
       },
-      "id": "Field_0v8nra8",
-      "key": "select_gost0s",
-      "description": "Select product categories"
+      "id": "Field_04nfnp9",
+      "key": "searchCategory",
+      "description": "Select product categories",
+      "valuesKey": "productCategories"
     },
     {
       "label": "Search",
@@ -52,7 +47,10 @@
         "row": "Row_1ftbvgo",
         "columns": null
       },
-      "id": "Field_0ajzwkf"
+      "id": "Field_0ajzwkf",
+      "conditional": {
+        "hide": "=searchQuery=\"\""
+      }
     }
   ],
   "generated": true,

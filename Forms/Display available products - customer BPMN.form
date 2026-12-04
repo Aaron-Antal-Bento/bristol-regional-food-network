@@ -1,0 +1,201 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "605227b"
+  },
+  "schemaVersion": 19,
+  "id": "Form_0xcygfl",
+  "components": [
+    {
+      "text": "### Product Inventory Portal",
+      "type": "text",
+      "id": "Heading_product_portal",
+      "layout": {
+        "row": "Row_0",
+        "col": 16
+      }
+    },
+    {
+      "label": "Products",
+      "components": [
+        {
+          "label": "Product",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0pwmaph",
+            "columns": null
+          },
+          "id": "Field_0bhv4d9",
+          "key": "name",
+          "readonly": true,
+          "disabled": false
+        },
+        {
+          "label": "Product ID",
+          "type": "textfield",
+          "id": "Field_selectedProduct_id",
+          "key": "id",
+          "layout": {
+            "row": "Row_0pwmaph",
+            "col": 6,
+            "columns": 2
+          },
+          "readonly": true,
+          "disabled": false
+        },
+        {
+          "label": "Description",
+          "type": "textarea",
+          "layout": {
+            "row": "Row_1wnqlu7",
+            "columns": null
+          },
+          "id": "Field_0a923j4",
+          "key": "description",
+          "readonly": true,
+          "disabled": true
+        },
+        {
+          "label": "Category",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0qw2g3u",
+            "columns": null
+          },
+          "id": "Field_0dqhha6",
+          "key": "category",
+          "readonly": true,
+          "disabled": true
+        },
+        {
+          "label": "Producer",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0qw2g3u",
+            "columns": null
+          },
+          "id": "Field_1rdgxbk",
+          "key": "producerName",
+          "readonly": true,
+          "disabled": true
+        },
+        {
+          "label": "Available Quantity",
+          "type": "number",
+          "id": "Field_selectedProduct_quantity",
+          "key": "availableQuantity",
+          "decimalDigits": 0,
+          "layout": {
+            "row": "Row_02ko7f2",
+            "col": 5
+          },
+          "readonly": true,
+          "defaultValue": 0,
+          "appearance": { },
+          "disabled": true
+        },
+        {
+          "label": "Unit",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_02ko7f2",
+            "columns": 2
+          },
+          "id": "Field_0wrr62e",
+          "key": "unit",
+          "readonly": true,
+          "disabled": true
+        },
+        {
+          "label": "Unit Price",
+          "type": "number",
+          "id": "Field_selectedProduct_price",
+          "key": "price",
+          "decimalDigits": 2,
+          "appearance": {
+            "prefixAdorner": "£"
+          },
+          "layout": {
+            "row": "Row_02ko7f2",
+            "col": 6
+          },
+          "readonly": true,
+          "disabled": true
+        },
+        {
+          "label": "Quantity",
+          "type": "number",
+          "layout": {
+            "row": "Row_1tr52g0",
+            "columns": null
+          },
+          "id": "Field_162bs7z",
+          "key": "selectedQuantity",
+          "defaultValue": 0,
+          "validate": {
+            "min": "0",
+            "required": false,
+            "max": "=this.availableQuantity"
+          }
+        },
+        {
+          "type": "separator",
+          "layout": {
+            "row": "Row_1am6n0q",
+            "columns": null
+          },
+          "id": "Field_17t0dm2"
+        }
+      ],
+      "showOutline": true,
+      "isRepeating": true,
+      "allowAddRemove": false,
+      "defaultRepetitions": 1,
+      "type": "dynamiclist",
+      "layout": {
+        "row": "Row_13pxms3",
+        "columns": null
+      },
+      "id": "Field_0ut9n15",
+      "path": "basketSelection",
+      "disableCollapse": false,
+      "nonCollapsedItems": null
+    },
+    {
+      "label": "Continue To Basket",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "true"
+        },
+        {
+          "label": "No",
+          "value": "false"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1to3xe9",
+        "columns": null
+      },
+      "id": "Field_1wdvokv",
+      "key": "viewBasket",
+      "defaultValue": "true"
+    },
+    {
+      "label": "Add to basket",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "Row_1to3xe9",
+        "columns": null
+      },
+      "id": "Field_1uyzr18",
+      "properties": { }
+    }
+  ],
+  "generated": true,
+  "type": "default"
+}
