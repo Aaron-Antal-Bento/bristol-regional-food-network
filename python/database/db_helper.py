@@ -201,6 +201,83 @@ def _get_priced_products(
     return wanted, products, total
 
 
+def _migrate_order_items_schema() -> None:
+    with get_connection() as conn:
+        columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(order_items)")
+        }
+        if "producer_id" in columns and "supplier_id" not in columns:
+            return
+        if not columns:
+            raise sqlite3.OperationalError("The order_items table does not exist.")
+
+        producer_column = (
+            "oi.producer_id" if "producer_id" in columns else "p.producer_id"
+        )
+        unresolved_items = conn.execute(
+            f"""
+            SELECT COUNT(*)
+            FROM order_items AS oi
+            LEFT JOIN products AS p ON p.id = oi.product_id
+            WHERE p.id IS NULL OR {producer_column} IS NULL
+            """
+        ).fetchone()[0]
+        if unresolved_items:
+            raise ValueError(
+                "Cannot migrate order_items: some items do not have a valid product "
+                "and producer."
+            )
+
+        original_item_count = conn.execute(
+            "SELECT COUNT(*) FROM order_items"
+        ).fetchone()[0]
+        conn.execute(
+            """
+            CREATE TABLE order_items_migrated (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER NOT NULL,
+                product_id INTEGER NOT NULL,
+                quantity INTEGER NOT NULL CHECK (quantity > 0),
+                unit_price REAL NOT NULL CHECK (unit_price >= 0),
+                producer_id INTEGER NOT NULL,
+                FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+                FOREIGN KEY (product_id) REFERENCES products(id),
+                FOREIGN KEY (producer_id) REFERENCES producers(id)
+            )
+            """
+        )
+        conn.execute(
+            f"""
+            INSERT INTO order_items_migrated (
+                id, order_id, product_id, quantity, unit_price, producer_id
+            )
+            SELECT
+                oi.id, oi.order_id, oi.product_id, oi.quantity, oi.unit_price,
+                {producer_column}
+            FROM order_items AS oi
+            JOIN products AS p ON p.id = oi.product_id
+            """
+        )
+        migrated_item_count = conn.execute(
+            "SELECT COUNT(*) FROM order_items_migrated"
+        ).fetchone()[0]
+        if migrated_item_count != original_item_count:
+            raise ValueError(
+                "Cannot migrate order_items without losing existing order items."
+            )
+        conn.execute("DROP TABLE order_items")
+        conn.execute(
+            "ALTER TABLE order_items_migrated RENAME TO order_items"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_order_items_producer "
+            "ON order_items(producer_id)"
+        )
+
+
 def get_categories() -> list[str]:
     with get_connection() as conn:
         return [row["name"] for row in conn.execute("SELECT name FROM categories ORDER BY name")]
@@ -395,6 +472,7 @@ def create_order(
 
     Returns {"orderId": int, "orderReference": "ORD-000001", "total": float}.
     """
+    _migrate_order_items_schema()
     item_list = list(items)
     wanted, products, total = _get_priced_products(item_list)
 

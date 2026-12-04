@@ -21,6 +21,7 @@ def _job_variables(job: ConnectedJobContext) -> dict[str, Any]:
 def _requested_products(variables: dict[str, Any]) -> list[dict[str, Any]]:
     requested_products = variables.get("requestedProducts")
     customer_basket = variables.get("customerBasket")
+    basket_selection = variables.get("basketSelection", [])
     if customer_basket is not None:
         if isinstance(customer_basket, dict):
             requested_products = customer_basket.get("user_basket", [])
@@ -31,18 +32,17 @@ def _requested_products(variables: dict[str, Any]) -> list[dict[str, Any]]:
 
     if not isinstance(requested_products, list):
         raise ValueError("requestedProducts or customerBasket must be a list.")
+    if not isinstance(basket_selection, list):
+        raise ValueError("basketSelection must be a list.")
 
     normalized_products: list[dict[str, Any]] = []
     for product in requested_products:
         if not isinstance(product, dict):
             raise ValueError("Every requested product must be an object.")
-        product_id = next(
-            (
-                product[key]
-                for key in ("id", "product_id", "productId", "itemID", "itemId")
-                if product.get(key) is not None
-            ),
-            None,
+        product_id = _resolve_basket_product_id(
+            product,
+            basket_selection,
+            "requested product",
         )
         quantity = next(
             (
@@ -52,14 +52,30 @@ def _requested_products(variables: dict[str, Any]) -> list[dict[str, Any]]:
             ),
             None,
         )
-        if product_id is None or quantity is None:
-            normalized_products.append(product)
-        else:
-            normalized_products.append({
-                "id": product_id,
-                "quantity": quantity,
-            })
+        if quantity is None:
+            raise ValueError(
+                f"Requested product {product_id} is missing a quantity."
+            )
+        normalized_products.append({
+            **product,
+            "id": product_id,
+            "quantity": quantity,
+        })
     return normalized_products
+
+
+def _updated_customer_basket(
+    variables: dict[str, Any],
+    products: list[dict[str, Any]],
+) -> object | None:
+    customer_basket = variables.get("customerBasket")
+    if customer_basket is None:
+        return None
+    if isinstance(customer_basket, dict):
+        updated_basket = dict(customer_basket)
+        updated_basket["user_basket"] = products
+        return updated_basket
+    return products
 
 
 def _basket_product_id(value: Any, source: str) -> int:
@@ -74,6 +90,59 @@ def _basket_product_id(value: Any, source: str) -> int:
     ):
         raise ValueError(f"{source} product id must be a positive integer.")
     return product_id
+
+
+def _resolve_basket_product_id(
+    item: dict[str, Any],
+    basket_selection: list[Any],
+    source: str,
+) -> int:
+    for key in ("id", "product_id", "productId", "itemID", "itemId"):
+        if item.get(key) not in (None, ""):
+            return _basket_product_id(item[key], source)
+
+    item_name = item.get("name")
+    if not isinstance(item_name, str) or not item_name.strip():
+        raise ValueError(f"{source} item is missing its product ID and name.")
+
+    matches: set[int] = set()
+    for selection in basket_selection:
+        if not isinstance(selection, dict) or selection.get("name") != item_name:
+            continue
+
+        selection_id = next(
+            (
+                selection[key]
+                for key in ("id", "product_id", "productId", "itemID", "itemId")
+                if selection.get(key) not in (None, "")
+            ),
+            None,
+        )
+        if selection_id is None:
+            continue
+
+        item_price = item.get("price")
+        selection_price = selection.get("price")
+        if item_price is not None and selection_price is not None:
+            try:
+                if round(float(item_price), 2) != round(float(selection_price), 2):
+                    continue
+            except (TypeError, ValueError):
+                pass
+
+        matches.add(_basket_product_id(selection_id, "basketSelection"))
+
+    if len(matches) == 1:
+        return matches.pop()
+    if matches:
+        raise ValueError(
+            f"{source} item {item_name!r} matches multiple product IDs: "
+            f"{sorted(matches)}."
+        )
+    raise ValueError(
+        f"{source} item {item_name!r} is missing its product ID and could not "
+        "be matched to basketSelection."
+    )
 
 
 def _basket_quantity(value: Any, source: str) -> int:
@@ -146,7 +215,7 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
     if customer_basket is None:
         customer_basket = []
 
-    # Keep the input shape and product-id key used by the caller.
+    # Keep the basket container shape, but use one product-id key for every item.
     basket_container: dict[str, Any] | None = None
     if isinstance(customer_basket, dict):
         basket_container = dict(customer_basket)
@@ -158,7 +227,7 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
     else:
         raise ValueError("customerBasket must be a list or a customer basket object.")
 
-    basket_product_key = "product_id" if basket_container is not None else "id"
+    basket_product_key = "id"
     basket: list[dict[str, Any]] = []
     item_positions: dict[int, int] = {}
 
@@ -166,11 +235,11 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
     for existing_item in existing_items:
         if not isinstance(existing_item, dict):
             raise ValueError("Every customerBasket item must be an object.")
-        raw_product_id = existing_item.get(
-            "id",
-            existing_item.get("product_id"),
+        product_id = _resolve_basket_product_id(
+            existing_item,
+            basket_selection,
+            "customerBasket",
         )
-        product_id = _basket_product_id(raw_product_id, "customerBasket")
         quantity = _basket_quantity(existing_item.get("quantity"), "customerBasket")
         if quantity < 0:
             raise ValueError("customerBasket quantities must be non-negative.")
@@ -180,8 +249,8 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
             continue
 
         normalized_item = dict(existing_item)
-        normalized_item.pop("id", None)
-        normalized_item.pop("product_id", None)
+        for key in ("id", "product_id", "productId", "itemID", "itemId"):
+            normalized_item.pop(key, None)
         normalized_item[basket_product_key] = product_id
         normalized_item["quantity"] = quantity
         item_positions[product_id] = len(basket)
@@ -192,6 +261,9 @@ async def add_items_to_basket(job: ConnectedJobContext) -> dict[str, object]:
     selection_fields = {
         "id",
         "product_id",
+        "productId",
+        "itemID",
+        "itemId",
         "selectedQuantity"
     }
     for selection in basket_selection:
@@ -260,18 +332,23 @@ async def check_requested_quantities(job: ConnectedJobContext) -> dict[str, obje
         f"Processing check-requested-quantities job: {job.job_key}"
     )
 
-    requested_products = _requested_products(_job_variables(job))
+    variables = _job_variables(job)
+    requested_products = _requested_products(variables)
 
     # Check requested quantities against available stock (quantity - reserved)
     try:
         result = db.check_stock_availability(requested_products)
     except ValueError as error:
         job.log.warning(f"Invalid requested products: {error}")
-        return {
+        response: dict[str, object] = {
             "quantitiesAvailable": False,
             "outOfStockItems": [],
             "message": f"Invalid requested products: {error}",
         }
+        updated_basket = _updated_customer_basket(variables, requested_products)
+        if updated_basket is not None:
+            response["customerBasket"] = updated_basket
+        return response
 
     quantities_available = result["available"]
     out_of_stock_items = result["shortages"]
@@ -280,11 +357,15 @@ async def check_requested_quantities(job: ConnectedJobContext) -> dict[str, obje
     else:
         job.log.info("All requested quantities are available.")
 
-    return {
+    response = {
         "quantitiesAvailable": quantities_available,
         "outOfStockItems": out_of_stock_items,
         "message": result["message"],
     }
+    updated_basket = _updated_customer_basket(variables, requested_products)
+    if updated_basket is not None:
+        response["customerBasket"] = updated_basket
+    return response
 
 
 # Reserve stock (add to database as reserved)
