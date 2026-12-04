@@ -23,11 +23,9 @@ def _requested_products(variables: dict[str, Any]) -> list[dict[str, Any]]:
     customer_basket = variables.get("customerBasket")
     if customer_basket is not None:
         if isinstance(customer_basket, dict):
-            basket_items = customer_basket.get("user_basket", [])
+            requested_products = customer_basket.get("user_basket", [])
         else:
-            basket_items = customer_basket
-        if basket_items:
-            requested_products = basket_items
+            requested_products = customer_basket
     if requested_products is None:
         requested_products = []
 
@@ -262,8 +260,7 @@ async def check_requested_quantities(job: ConnectedJobContext) -> dict[str, obje
         f"Processing check-requested-quantities job: {job.job_key}"
     )
 
-    variables = _job_variables(job)
-    requested_products = variables.get("requestedProducts", [])
+    requested_products = _requested_products(_job_variables(job))
 
     # Check requested quantities against available stock (quantity - reserved)
     try:
@@ -296,8 +293,7 @@ async def reserve_stock(job: ConnectedJobContext) -> dict[str, object]:
         f"Processing reserve-stock job: {job.job_key}"
     )
 
-    # Retrieve the requested products from the job variables
-    requested_products = _job_variables(job).get("requestedProducts", [])
+    requested_products = _requested_products(_job_variables(job))
 
     # Reserve stock for all products in one go (all-or-nothing)
     try:
@@ -382,8 +378,7 @@ async def split_into_producer_orders(job: ConnectedJobContext) -> dict[str, obje
         f"Processing split-into-producer-orders job: {job.job_key}"
     )
 
-    # Retrieve the requested products from the job variables
-    requested_products = _job_variables(job).get("requestedProducts", [])
+    requested_products = _requested_products(_job_variables(job))
 
     # Split the requested products into separate orders for each producer
     producer_orders = db.group_items_by_producer(requested_products)
@@ -419,8 +414,7 @@ async def update_inventory_and_reserved_stock(job: ConnectedJobContext) -> dict[
         f"Processing update-inventory-and-reserved-stock job: {job.job_key}"
     )
 
-    # Retrieve the requested products from the job variables
-    requested_products = _job_variables(job).get("requestedProducts", [])
+    requested_products = _requested_products(_job_variables(job))
 
     # Turn the reservation into a sale: reduces stock on hand and the reserved count
     db.commit_reserved_stock(requested_products)

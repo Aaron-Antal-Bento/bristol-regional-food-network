@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "8e29e09"
+    "version": "605227b"
   },
   "schemaVersion": 19,
   "id": "Form_1mm1329",
@@ -32,7 +32,7 @@
           "disabled": false,
           "readonly": true
         },
-        {
+                {
           "label": "Product ID",
           "type": "textfield",
           "layout": {

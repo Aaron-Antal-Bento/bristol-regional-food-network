@@ -292,6 +292,7 @@
         <zeebe:formDefinition formId="Form_1mm1329" />
         <zeebe:ioMapping>
           <zeebe:output source="=continueToCheckout" target="continueToCheckout" />
+          <zeebe:output source="=customerBasket" target="customerBasket" />
         </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_04r6ar5</bpmn:incoming>
