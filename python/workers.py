@@ -18,64 +18,13 @@ def _job_variables(job: ConnectedJobContext) -> dict[str, Any]:
     return job.variables.to_dict()
 
 
-def _requested_products(variables: dict[str, Any]) -> list[dict[str, Any]]:
-    requested_products = variables.get("requestedProducts")
+def _customer_basket_items(variables: dict[str, Any]) -> list[dict[str, Any]]:
     customer_basket = variables.get("customerBasket")
-    basket_selection = variables.get("basketSelection", [])
-    if customer_basket is not None:
-        if isinstance(customer_basket, dict):
-            requested_products = customer_basket.get("user_basket", [])
-        else:
-            requested_products = customer_basket
-    if requested_products is None:
-        requested_products = []
-
-    if not isinstance(requested_products, list):
-        raise ValueError("requestedProducts or customerBasket must be a list.")
-    if not isinstance(basket_selection, list):
-        raise ValueError("basketSelection must be a list.")
-
-    normalized_products: list[dict[str, Any]] = []
-    for product in requested_products:
-        if not isinstance(product, dict):
-            raise ValueError("Every requested product must be an object.")
-        product_id = _resolve_basket_product_id(
-            product,
-            basket_selection,
-            "requested product",
-        )
-        quantity = next(
-            (
-                product[key]
-                for key in ("quantity", "selectedQuantity")
-                if product.get(key) is not None
-            ),
-            None,
-        )
-        if quantity is None:
-            raise ValueError(
-                f"Requested product {product_id} is missing a quantity."
-            )
-        normalized_products.append({
-            **product,
-            "id": product_id,
-            "quantity": quantity,
-        })
-    return normalized_products
-
-
-def _updated_customer_basket(
-    variables: dict[str, Any],
-    products: list[dict[str, Any]],
-) -> object | None:
-    customer_basket = variables.get("customerBasket")
-    if customer_basket is None:
-        return None
-    if isinstance(customer_basket, dict):
-        updated_basket = dict(customer_basket)
-        updated_basket["user_basket"] = products
-        return updated_basket
-    return products
+    if not isinstance(customer_basket, list):
+        raise ValueError("customerBasket must be a list.")
+    if any(not isinstance(item, dict) for item in customer_basket):
+        raise ValueError("Every customerBasket item must be an object.")
+    return customer_basket
 
 
 def _basket_product_id(value: Any, source: str) -> int:
@@ -333,22 +282,9 @@ async def check_requested_quantities(job: ConnectedJobContext) -> dict[str, obje
     )
 
     variables = _job_variables(job)
-    requested_products = _requested_products(variables)
+    customer_basket = _customer_basket_items(variables)
 
-    # Check requested quantities against available stock (quantity - reserved)
-    try:
-        result = db.check_stock_availability(requested_products)
-    except ValueError as error:
-        job.log.warning(f"Invalid requested products: {error}")
-        response: dict[str, object] = {
-            "quantitiesAvailable": False,
-            "outOfStockItems": [],
-            "message": f"Invalid requested products: {error}",
-        }
-        updated_basket = _updated_customer_basket(variables, requested_products)
-        if updated_basket is not None:
-            response["customerBasket"] = updated_basket
-        return response
+    result = db.check_stock_availability(customer_basket)
 
     quantities_available = result["available"]
     out_of_stock_items = result["shortages"]
@@ -357,15 +293,27 @@ async def check_requested_quantities(job: ConnectedJobContext) -> dict[str, obje
     else:
         job.log.info("All requested quantities are available.")
 
-    response = {
+    available_by_id = {
+        item["id"]: item["available"]
+        for item in out_of_stock_items
+    }
+    remaining_by_id = dict(available_by_id)
+    updated_basket = []
+    for item in customer_basket:
+        product_id = _basket_product_id(item.get("id"), "customerBasket")
+        quantity = _basket_quantity(item.get("quantity"), "customerBasket")
+        if product_id in remaining_by_id:
+            quantity = min(quantity, remaining_by_id[product_id])
+            remaining_by_id[product_id] -= quantity
+            if quantity == 0:
+                continue
+        updated_basket.append({**item, "quantity": quantity})
+
+    return {
         "quantitiesAvailable": quantities_available,
         "outOfStockItems": out_of_stock_items,
-        "message": result["message"],
+        "customerBasket": updated_basket,
     }
-    updated_basket = _updated_customer_basket(variables, requested_products)
-    if updated_basket is not None:
-        response["customerBasket"] = updated_basket
-    return response
 
 
 # Reserve stock (add to database as reserved)
@@ -374,11 +322,11 @@ async def reserve_stock(job: ConnectedJobContext) -> dict[str, object]:
         f"Processing reserve-stock job: {job.job_key}"
     )
 
-    requested_products = _requested_products(_job_variables(job))
+    customer_basket = _customer_basket_items(_job_variables(job))
 
     # Reserve stock for all products in one go (all-or-nothing)
     try:
-        db.reserve_stock(requested_products)
+        db.reserve_stock(customer_basket)
     except (db.InsufficientStockError, ValueError) as error:
         job.log.warning(f"Could not reserve stock: {error}")
         return {
@@ -393,20 +341,45 @@ async def reserve_stock(job: ConnectedJobContext) -> dict[str, object]:
     }
 
 
-# Identify involved producers
-async def identify_involved_producers(job: ConnectedJobContext) -> dict[str, object]:
+async def unreserve_stock(job: ConnectedJobContext) -> dict[str, object]:
+    job.log.info(f"Processing unreserve-stock job: {job.job_key}")
+
+    customer_basket = _customer_basket_items(_job_variables(job))
+    try:
+        db.release_reserved_stock(customer_basket)
+    except (db.DatabaseHelperError, ValueError) as error:
+        job.log.warning(f"Could not unreserve stock: {error}")
+        return {
+            "stockUnreserved": False,
+            "message": f"Could not unreserve stock: {error}",
+        }
+
+    job.log.info("Reserved stock released successfully.")
+    return {
+        "stockUnreserved": True,
+        "message": "Reserved stock released successfully.",
+    }
+
+
+# Identify involved producers and their fulfilment options
+async def identify_producers_and_fulfilment_options(
+    job: ConnectedJobContext,
+) -> dict[str, object]:
     job.log.info(
-        f"Processing identify-involved-producers job: {job.job_key}"
+        f"Processing identify-producers job: {job.job_key}"
     )
 
-    requested_products = _requested_products(_job_variables(job))
+    customer_basket = _customer_basket_items(_job_variables(job))
 
-    # Identify unique producers based on the requested products
-    involved_producers = db.get_involved_producers(requested_products)
+    # Identify producers and their supported delivery/collection methods.
+    producers_with_fulfilment_options = db.get_involved_producers(customer_basket)
 
-    job.log.info(f"Involved producers identified: {involved_producers}")
+    job.log.info(
+        f"Involved producers and fulfilment options identified: "
+        f"{producers_with_fulfilment_options}"
+    )
     return {
-        "involvedProducers": involved_producers,
+        "involvedProducers": producers_with_fulfilment_options,
         "message": "Involved producers identified successfully."
     }
 
@@ -418,28 +391,67 @@ async def create_marketplace_order(job: ConnectedJobContext) -> dict[str, object
     )
 
     variables = _job_variables(job)
-    requested_products = _requested_products(variables)
-    if not requested_products:
+    customer_basket = _customer_basket_items(variables)
+    if not customer_basket:
         raise ValueError("Cannot create a marketplace order without any items.")
 
-    customer_details = variables.get("customerDetails", {})
-    if not isinstance(customer_details, dict):
-        raise ValueError("customerDetails must be an object.")
-    customer_details = dict(customer_details)
-    for field in (
-        "customerName",
-        "emailAddress",
-        "shippingMethod",
-        "shippingPostalCode",
-        "shippingStreet",
-    ):
-        value = variables.get(field, customer_details.get(field))
+    customer_info = variables.get("customerInfo")
+    if not isinstance(customer_info, dict):
+        raise ValueError("customerInfo must be an object.")
+    customer_info = dict(customer_info)
+    for field in ("customerName", "emailAddress"):
+        value = customer_info.get(field)
         if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"{field} is required to create a marketplace order.")
-        customer_details[field] = value.strip()
+            raise ValueError(
+                f"customerInfo.{field} is required to create a marketplace order."
+            )
+        customer_info[field] = value.strip()
+
+    shipping_info = variables.get("shippingInfo")
+    if not isinstance(shipping_info, dict):
+        raise ValueError("shippingInfo must be an object.")
+    shipping_info = dict(shipping_info)
+    for field in ("shippingPostalCode", "shippingStreet"):
+        value = shipping_info.get(field)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(
+                f"shippingInfo.{field} is required to create a marketplace order."
+            )
+        shipping_info[field] = value.strip()
+
+    raw_delivery_selection = variables.get("deliverySelection")
+    if not isinstance(raw_delivery_selection, list):
+        raise ValueError("deliverySelection must be a list.")
+    if any(not isinstance(selection, dict) for selection in raw_delivery_selection):
+        raise ValueError("Every deliverySelection item must be an object.")
+    delivery_selection = [dict(selection) for selection in raw_delivery_selection]
+    if not delivery_selection:
+        raise ValueError("At least one delivery option must be selected.")
+    for selection in delivery_selection:
+        selected_option = selection.get("selectedOption")
+        if not isinstance(selected_option, str) or not selected_option.strip():
+            raise ValueError(
+                "Every deliverySelection item must have a selectedOption."
+            )
+        selection["selectedOption"] = selected_option.strip()
+
+    selected_preferences = variables.get(
+        "selectedPrefrences",
+        variables.get("selectedPreferences", {}),
+    )
+    if not isinstance(selected_preferences, dict):
+        raise ValueError("selectedPrefrences must be an object.")
+
+    order_details = {
+        "customerInfo": customer_info,
+        "shippingInfo": shipping_info,
+        "deliverySelection": delivery_selection,
+        "selectedPrefrences": selected_preferences,
+        "confirmPayment": variables.get("confirmPayment"),
+    }
 
     # Create the order and its line items (priced from the database)
-    order = db.create_order(requested_products, customer_details)
+    order = db.create_order(customer_basket, order_details)
 
     job.log.info(
         f"Marketplace order created successfully with ID: {order['orderId']} "
@@ -456,25 +468,24 @@ async def create_marketplace_order(job: ConnectedJobContext) -> dict[str, object
 # Split into producer specific orders
 async def split_into_producer_orders(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
-        f"Processing split-into-producer-orders job: {job.job_key}"
+        f"Processing split-order job: {job.job_key}"
     )
 
-    requested_products = _requested_products(_job_variables(job))
+    customer_basket = _customer_basket_items(_job_variables(job))
 
     # Split the requested products into separate orders for each producer
-    producer_orders = db.group_items_by_producer(requested_products)
+    producer_orders = db.group_items_by_producer(customer_basket)
 
     job.log.info(f"Producer orders created successfully: {producer_orders}")
     return {
         "producerOrders": producer_orders,
-        "message": "Producer orders created successfully."
     }
 
 
 # Confirm overall market order
 async def confirm_market_order(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
-        f"Processing confirm-market-order job: {job.job_key}"
+        f"Processing confirm-marketplace-order job: {job.job_key}"
     )
 
     # Retrieve the order ID from the job variables
@@ -489,21 +500,21 @@ async def confirm_market_order(job: ConnectedJobContext) -> dict[str, object]:
     }
 
 
-# Update inventory and reserved stock
-async def update_inventory_and_reserved_stock(job: ConnectedJobContext) -> dict[str, object]:
+# Update inventory
+async def update_inventory(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
-        f"Processing update-inventory-and-reserved-stock job: {job.job_key}"
+        f"Processing update-inventory job: {job.job_key}"
     )
 
-    requested_products = _requested_products(_job_variables(job))
+    customer_basket = _customer_basket_items(_job_variables(job))
 
-    # Turn the reservation into a sale: reduces stock on hand and the reserved count
-    db.commit_reserved_stock(requested_products)
+    # Commit the sale by reducing on-hand stock and releasing its reservation.
+    db.commit_reserved_stock(customer_basket)
 
-    job.log.info("Inventory and reserved stock updated successfully.")
+    job.log.info("Inventory updated and reserved stock released successfully.")
     return {
         "inventoryUpdated": True,
-        "message": "Inventory and reserved stock updated successfully."
+        "message": "Inventory updated and reserved stock released successfully."
     }
 
 
@@ -749,12 +760,22 @@ def register_workers(client: CamundaAsyncClient) -> None:
 
     client.create_job_worker(
         config=WorkerConfig(
+            job_type="unreserve-stock",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="unreserve-stock-worker",
+        ),
+        callback=unreserve_stock,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
             job_type="identify-producers",
             job_timeout_milliseconds=10_000,
             max_concurrent_jobs=5,
             worker_name="identify-producers-worker",
         ),
-        callback=identify_involved_producers,
+        callback=identify_producers_and_fulfilment_options,
     )
 
     client.create_job_worker(
@@ -794,7 +815,7 @@ def register_workers(client: CamundaAsyncClient) -> None:
             max_concurrent_jobs=5,
             worker_name="update-inventory-worker",
         ),
-        callback=update_inventory_and_reserved_stock,
+        callback=update_inventory,
     )
 
     client.create_job_worker(

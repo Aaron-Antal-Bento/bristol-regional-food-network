@@ -9,6 +9,14 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Generator, Iterable
 
+from .create_marketplace_db import PRODUCER_FULFILMENT_OPTIONS
+
+FULFILMENT_OPTION_LABELS = {
+    "standard": "Standard Delivery",
+    "express": "Express Delivery",
+    "collection": "Collection",
+}
+
 DATABASE_PATH = Path(
     os.environ.get(
         "MARKETPLACE_DB_PATH",
@@ -442,19 +450,123 @@ def _items_with_producers(items: Iterable[dict[str, Any]]) -> list[dict[str, Any
     ]
 
 
-def get_involved_producers(items: Iterable[dict[str, Any]]) -> list[int]:
-    """Return producer ids for requested products, preserving first-seen order."""
-    return list(dict.fromkeys(item["producerId"] for item in _items_with_producers(items)))
+def _migrate_producer_fulfilment_options() -> None:
+    with get_connection() as conn:
+        columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(producers)")
+        }
+        if not columns:
+            raise sqlite3.OperationalError("The producers table does not exist.")
+        if "fulfilment_options" in columns:
+            return
+
+        conn.execute(
+            "ALTER TABLE producers ADD COLUMN fulfilment_options "
+            "TEXT NOT NULL DEFAULT '[]'"
+        )
+        conn.executemany(
+            "UPDATE producers SET fulfilment_options = ? WHERE name = ?",
+            [
+                (json.dumps(options), producer_name)
+                for producer_name, options in PRODUCER_FULFILMENT_OPTIONS.items()
+            ],
+        )
+
+
+def _form_fulfilment_options(options_json: str) -> list[dict[str, str]]:
+    options = json.loads(options_json)
+    if not isinstance(options, list) or any(
+        not isinstance(option, str) for option in options
+    ):
+        raise ValueError("Producer fulfilment options must be a JSON list of strings.")
+
+    formatted_options = []
+    for option in options:
+        label = FULFILMENT_OPTION_LABELS.get(option)
+        if label is None:
+            raise ValueError(f"Unknown producer fulfilment option: {option!r}.")
+        formatted_options.append({"label": label, "value": option})
+    return formatted_options
+
+
+def get_involved_producers(
+    items: Iterable[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return producer details and fulfilment options in first-seen order."""
+    producer_ids = list(dict.fromkeys(
+        item["producerId"] for item in _items_with_producers(items)
+    ))
+    if not producer_ids:
+        return []
+
+    _migrate_producer_fulfilment_options()
+    placeholders = ",".join("?" for _ in producer_ids)
+    with get_connection() as conn:
+        producers = {
+            row["id"]: dict(row)
+            for row in conn.execute(
+                f"""
+                SELECT id, name, fulfilment_options
+                FROM producers
+                WHERE id IN ({placeholders})
+                """,
+                producer_ids,
+            )
+        }
+
+    missing_producer_ids = [
+        producer_id for producer_id in producer_ids if producer_id not in producers
+    ]
+    if missing_producer_ids:
+        raise ProductNotFoundError(
+            f"Producers not found for requested products: {missing_producer_ids}"
+        )
+
+    return [
+        {
+            "id": producer_id,
+            "name": producers[producer_id]["name"],
+            "fulfilmentOptions": _form_fulfilment_options(
+                producers[producer_id]["fulfilment_options"]
+            ),
+        }
+        for producer_id in producer_ids
+    ]
 
 
 def group_items_by_producer(
     items: Iterable[dict[str, Any]],
-) -> dict[str, list[dict[str, Any]]]:
-    """Group normalized order lines by producer id."""
-    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for item in _items_with_producers(items):
-        grouped[str(item["producerId"])].append(item)
-    return dict(grouped)
+) -> list[dict[str, Any]]:
+    """Build producer orders with product details and calculated subtotals."""
+    wanted, products = _load_products_for_items(items)
+    grouped: dict[int, dict[str, Any]] = {}
+
+    for product_id, quantity in wanted.items():
+        product = products[product_id]
+        producer_id = int(product["producer_id"])
+        producer_order = grouped.setdefault(
+            producer_id,
+            {
+                "producerId": producer_id,
+                "producerTotal": 0.0,
+                "products": [],
+            },
+        )
+        producer_order["products"].append({
+            "productId": product_id,
+            "productName": product["name"],
+            "price": product["price"],
+            "quantity": quantity,
+        })
+        producer_order["producerTotal"] += product["price"] * quantity
+
+    return [
+        {
+            **producer_order,
+            "producerTotal": _round_money(producer_order["producerTotal"]),
+        }
+        for producer_order in grouped.values()
+    ]
 
 
 # --------------------------------------------------------------------------- #

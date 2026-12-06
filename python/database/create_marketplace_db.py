@@ -8,6 +8,7 @@ By default, creates bristol_regional_food_network_db.sqlite in the same director
 as this script. If that file already exists, it is replaced.
 """
 
+import json
 import sqlite3
 from pathlib import Path
 
@@ -105,6 +106,14 @@ PRODUCERS = [
      "Bristol", "orders@bristolindependent.example"),
 ]
 
+PRODUCER_FULFILMENT_OPTIONS = {
+    "Avon Valley Farm": ["standard", "express"],
+    "Severn Fresh Fisheries": ["express", "collection"],
+    "Mendip Dairy Co-operative": ["standard", "collection"],
+    "Orchard Grove": ["standard", "express", "collection"],
+    "Bristol Independent Foods": ["collection"],
+}
+
 PRODUCER_BY_CATEGORY = {
     "Meat": "Avon Valley Farm",
     "Fish & Seafood": "Severn Fresh Fisheries",
@@ -163,6 +172,7 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 description TEXT,
                 location TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
+                fulfilment_options TEXT NOT NULL DEFAULT '[]',
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
@@ -277,10 +287,21 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
             JOIN categories AS c ON c.id = p.category_id;
         """)
 
-        connection.executemany("""
-            INSERT INTO producers (name, description, location, email)
-            VALUES (?, ?, ?, ?)
-        """, PRODUCERS)
+        connection.executemany(
+            """
+            INSERT INTO producers (
+                name, description, location, email, fulfilment_options
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            [
+                (
+                    *producer,
+                    json.dumps(PRODUCER_FULFILMENT_OPTIONS[producer[0]]),
+                )
+                for producer in PRODUCERS
+            ],
+        )
         producer_ids = dict(connection.execute(
             "SELECT name, id FROM producers"
         ).fetchall())
