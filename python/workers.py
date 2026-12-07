@@ -704,6 +704,161 @@ async def select_producer_index(job: ConnectedJobContext) -> dict[str, object]:
     result["producerId"] = producer_id
     return result
 
+# Notification tasks
+
+async def notify_customer_unavailable_products(
+    job_context: ConnectedJobContext
+) -> dict:
+
+    # Retrieve process variables
+    variables = job_context.variables.to_dict()
+
+    unavailable_products = variables.get("outOfStockItems", [])
+    customer_name = variables.get("customerName", "Customer")
+    customer_email = variables.get("customerEmail", "")
+
+    # Stop if there are no unavailable products
+    if not unavailable_products:
+        job_context.log.info("No unavailable products to notify customer about.")
+        return {"notificationSent": False}
+
+    # Build notification message
+    product_names = [
+        product["name"] for product in unavailable_products
+    ]
+
+    products_text = "\n".join(
+        f"- {name}" for name in product_names
+    )
+
+    message = (
+        f"Hello {customer_name},\n\n"
+        "Unfortunately, the following products in your order "
+        "are currently unavailable:\n\n"
+        f"{products_text}\n\n"
+        "We apologise for the inconvenience."
+    )
+
+    # Simulate sending a notification
+    print(f"\nSending notification to: {customer_email}")
+    print(message)
+
+    job_context.log.info(
+        f"Customer notified about {len(unavailable_products)} unavailable products."
+    )
+
+    return {
+        "notificationSent": True
+    }
+
+
+async def notify_relevant_producers(
+    job_context: ConnectedJobContext
+) -> dict:
+
+    # Retrieve process variables
+    variables = job_context.variables.to_dict()
+
+    producer_orders = variables.get("producerOrders", [])
+
+    if not producer_orders:
+        job_context.log.info("No producer orders to notify.")
+        return {"producersNotified": 0}
+
+    producers_notified = 0
+
+    # Notify each producer
+    for producer_order in producer_orders:
+
+        producer_id = producer_order["producerId"]
+        producer_total = producer_order["producerTotal"]
+        products = producer_order["products"]
+
+        # Format product details
+        product_details = "\n".join(
+            f"- {product['productName']} "
+            f"(Quantity: {product['quantity']}, "
+            f"Price: £{product['price']:.2f})"
+            for product in products
+        )
+
+        # Build notification message
+        message = (
+            f"New order received!\n\n"
+            f"Producer ID: {producer_id}\n\n"
+            f"Products ordered:\n"
+            f"{product_details}\n\n"
+            f"Total: £{producer_total:.2f}\n"
+        )
+
+        # Simulate sending notification
+        print(f"\nNotifying producer {producer_id}")
+        print(message)
+
+        producers_notified += 1
+
+    job_context.log.info(
+        f"Successfully notified {producers_notified} producers."
+    )
+
+    return {
+        "producersNotified": producers_notified
+    }
+
+
+async def notify_customer_order_confirmed(
+    job_context: ConnectedJobContext
+) -> dict:
+
+    # Retrieve process variables
+    variables = job_context.variables.to_dict()
+
+    customer_basket = variables.get("customerBasket", [])
+    customer_name = variables.get("customerName", "Customer")
+    customer_email = variables.get("customerEmail", "")
+
+    if not customer_basket:
+        job_context.log.info("Customer basket is empty.")
+        return {"orderConfirmationSent": False}
+
+    # Calculate order total
+    order_total = sum(
+        product["price"] * product["quantity"]
+        for product in customer_basket
+    )
+
+    # Format product details
+    product_details = "\n".join(
+        f"- {product['name']} "
+        f"(Quantity: {product['quantity']}, "
+        f"Price: £{product['price']:.2f} each, "
+        f"Subtotal: £{product['price'] * product['quantity']:.2f})"
+        for product in customer_basket
+    )
+
+    # Build confirmation message
+    message = (
+        f"Hello {customer_name},\n\n"
+        "Thank you for your order! Your order has been confirmed.\n\n"
+        f"Order details:\n"
+        f"{product_details}\n\n"
+        f"Order Total: £{order_total:.2f}\n\n"
+        "Thank you for shopping with us!"
+    )
+
+    # Simulate sending confirmation
+    print(f"\nSending order confirmation to: {customer_email}")
+    print(message)
+
+    job_context.log.info(
+        f"Order confirmation generated. Total: £{order_total:.2f}"
+    )
+
+    return {
+        "orderConfirmationSent": True,
+        "orderTotal": round(order_total, 2)
+    }
+
 
 def register_workers(client: CamundaAsyncClient) -> None:
     """Register all marketplace workers."""
@@ -886,4 +1041,35 @@ def register_workers(client: CamundaAsyncClient) -> None:
             worker_name="select-producer-index-worker",
         ),
         callback=select_producer_index,
+    )
+
+    # Notification workers
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="notify-customer-unavailable-products",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="notify-customer-unavailable-products-worker",
+        ),
+        callback=notify_customer_unavailable_products,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="notify-relevant-producers",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="notify-relevant-producers-worker",
+        ),
+        callback=notify_relevant_producers,
+    )
+
+    client.create_job_worker(
+        config=WorkerConfig(
+            job_type="notify-customer-order-confirmed",
+            job_timeout_milliseconds=10_000,
+            max_concurrent_jobs=5,
+            worker_name="notify-customer-order-confirmed-worker",
+        ),
+        callback=notify_customer_order_confirmed,
     )
