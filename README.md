@@ -77,9 +77,65 @@ It can be difficult for people and organisations to find and buy food from local
 - Ollie - Developer
 - Aron - Developer
 
-
 ## Setup
 
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Aaron-Antal-Bento/bristol-regional-food-network.git
+cd bristol-regional-food-network
+```
+
+### 2. Set up the Python environment
+
+```bash
+cd python
+python -m venv .venv
+```
+
+On Windows, use Git Bash for these setup steps and the worker command below
+(the worker command uses Bash). In Git Bash, activate the virtual environment
+with:
+
+```bash
+source .venv/Scripts/activate
+```
+
+On macOS/Linux, use `source .venv/bin/activate` in your terminal. After
+activating the environment on either platform, install the requirements:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Create the local database
+
+From the `python` directory, run:
+
+```bash
+python database/create_marketplace_db.py
+```
+
+This creates `python/database/bristol_regional_food_network_db.sqlite` and populates it with sample marketplace data. The generator replaces the database file if it already exists.
+
+We used SQLite because it is lightweight and stores the project data in a local
+file, so setup does not require installing or running a separate database
+server. This suits a simple project demonstration; it is not intended as a
+production database for a concurrent, multi-user service.
+
+### 4. Configure the Camunda API connection
+
+Get your API credentials from Camunda Console: open your cluster, go to its **API** tab, and create a new client with the **Orchestration Cluster API** scope. Download the **Env Vars** credentials (should be a `.sh` file), and save it securely (it is only shown once).
+
+Put the `.sh` file in the `python` directory; the worker instructions use the name `DESD-GP6-env.sh` by default. Do not commit the file or its credentials to GitHub. See [Camunda's API client documentation](https://docs.camunda.io/docs/8.9/components/console/manage-clusters/manage-api-clients/)for details.
+
+### 5. Start the workers
+
+From the `python` directory, follow the **Load the SaaS credentials and run the
+worker** command in [python/README.md](python/README.md). Run it in the same
+Bash terminal where you activated the virtual environment and configured the
+Camunda connection. The workers will stay running while they wait for jobs;
+press Ctrl+C to stop them.
 
 ## Management 
 
