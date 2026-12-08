@@ -9,7 +9,7 @@ The Bristol Regional Food Network is a digital marketplace concept designed to c
 
 It can be difficult for people and organisations to find and buy food from local producers, while producers may find it challenging to manage products and orders across different customers. This project aims to bring them together through one digital marketplace, making local food easier to discover and order. It also aims to encourage seasonal food choices and help reduce food waste.
 
-## goles
+## Goals
 
 - Make it easier for customers to find and buy food from local producers.
   
@@ -31,7 +31,6 @@ It can be difficult for people and organisations to find and buy food from local
 ## Who is this project for 
 
 - Local food producers who want to promote their products and manage orders
-{talk about the pepole this project is for and who is going to use it}
 
 - Bristol residents and households looking for fresh, locally produced food.
 
@@ -61,7 +60,6 @@ It can be difficult for people and organisations to find and buy food from local
 - I* SD model (easy read).txt – Easier-to-read model showing customers, producers, the marketplace, and payment services.
 
 - I* SD model (official layout).txt – The same model in its official layout.
-{just put here how the files are structured and a short bit about what they do} 
 
 ## Project status 
 
@@ -73,139 +71,121 @@ It can be difficult for people and organisations to find and buy food from local
 
 ## Involvement team 
 
-- Talk about who was involved and key roles
-
 - Ollie C - Product Leader
 - Harry - Scrum Master
 - Max - Developer 
 - Ollie - Developer
 - Aron - Developer
 
-## Audit table 
-- Can add the audit table here - make into table later 
+## Setup
 
-12/10/26
-Created GitHub repo and Camunda project folder.
-Who completed: All
+### 1. Clone the repository
 
-12/10/26
-Creating a GitHub app to handle Camunda connection.
-Who completed: Ollie C, Aaron
+```bash
+git clone https://github.com/Aaron-Antal-Bento/bristol-regional-food-network.git
+cd bristol-regional-food-network
+```
 
-12/10/26
-Established communication (discord) & regular meetings
-Who completed: All
+### 2. Set up the Python environment
 
-12/10/26
-Connected app to Camunda.
-Who completed: Ollie M, Max, Harry
+```bash
+cd python
+python -m venv .venv
+```
 
-14/10/26
-Initial stakeholder analysis.
-Who completed: Max
+On Windows, use Git Bash for these setup steps and the worker command below
+(the worker command uses Bash). In Git Bash, activate the virtual environment
+with:
 
-18/10/26
-Identification and scoping of the two candidate major functionalities
-Who completed: Ollie C
+```bash
+source .venv/Scripts/activate
+```
 
-19/10/26
-Project management - Approach and platform 
-Who completed: Harry 
+On macOS/Linux, use `source .venv/bin/activate` in your terminal. After
+activating the environment on either platform, install the requirements:
 
-19/10/26
-Assigned roles and responsibilities 
-Who completed: Harry 
+```bash
+pip install -r requirements.txt
+```
 
-19/10/26
-Analysis of Major Business Processes
-Who completed: Ollie M
+### 3. Create the local database
 
-19/10/26
-Rough BPMN model for customer functionality.
-Who completed: Aaron & Ollie C
+From the `python` directory, run:
 
-19/10/26
-Establish an initial product backlog
-Who completed: Ollie C
+```bash
+python database/create_marketplace_db.py
+```
 
-19/10/26
-Rough BPMN model for payment functionality
-Who completed: Max
+This creates `python/database/bristol_regional_food_network_db.sqlite` and populates it with sample marketplace data. The generator replaces the database file if it already exists.
 
-26/10/26
-Added responsibilities to every task in customer model and linked it to payment processing
-Who completed: Aaron
+We used SQLite because it is lightweight and stores the project data in a local
+file, so setup does not require installing or running a separate database
+server. This suits a simple project demonstration; it is not intended as a
+production database for a concurrent, multi-user service.
 
-26/10/26
-Made strategic customer BPMN model (should have made it before operational model)
-Who completed: Aaron
+### 4. Configure the Camunda API connection
 
-27/10/26
-Made a strategic BPMN model demonstrating the operational logic for the payment system 
-Who completed: Max
+Get your API credentials from Camunda Console: open your cluster, go to its **API** tab, and create a new client with the **Orchestration Cluster API** scope. Download the **Env Vars** credentials (should be a `.sh` file), and save it securely (it is only shown once).
 
-27/10/26
-Power point presentation for sprint 1
-Who completed: all
+Put the `.sh` file in the `python` directory; the worker instructions use the name `DESD-GP6-env.sh` by default. Do not commit the file or its credentials to GitHub. See [Camunda's API client documentation](https://docs.camunda.io/docs/8.9/components/console/manage-clusters/manage-api-clients/)for details.
 
-02/11/26
-Updated kanban board & product backlog for sprint 2
-Who completed: Ollie C
+### 5. Start the workers
 
-02/11/26
-Moved KanBan board to GitHub Issues
-Who completed: Ollie C & Ollie M
-
-02/11/26
-Completed Strategic Enterprise BPMN Model
-Who completed: Aaron
-
-07/11/26
- i* SR Model(Research and basic draft diagram) + Combined Model
-Who completed: Ollie M
-
-9/11/26
-Payment form, delivery form, resubmit payment form, search available form, add to basket form, view basket form and review order and confirm form.
-Who completed: Harry Masters
-
-9/11/26
-Completed i* SD model
-Who completed: Ollie C
-
-9/11/26
-Created Operational Customer BPMN from strategic enterprise model with lanes and pools based on feedback
-Who completed: Aaron
-
-16/11/26
-Updated operational customer BPNM using feed back from sprint 2 review
-Who completed: Aaron
-
-22/11/26
-Added additional exception handling to both operational models
-Who completed: Ollie C
-
-23/11/26
-Improved the forms form the sprint 2 feedback 
-Who completed: Harry 
-
-30/11/26
-Implemented basic workers for all service tasks
-Who completed: Ollie C, Aaron
-
-30/11/26
-ReadMe updated and added to, needs more work
-Who completed: Harry
-
-
+From the `python` directory, follow the **Load the SaaS credentials and run the
+worker** command in [python/README.md](python/README.md). Run it in the same
+Bash terminal where you activated the virtual environment and configured the
+Camunda connection. The workers will stay running while they wait for jobs;
+press Ctrl+C to stop them.
 
 ## Management 
 
-{Sprint 1 with mile stones}
+ Sprint 0 
+ 
+- form groups of 4-5 students
+- review and analyse the case study
+- establish communication channels and regular meeting arrangements
+- establish the GitHub or GitLab repository
+- select an appropriate project management approach/platform
+- identify initial roles and responsibilities
+- begin stakeholder analysis
+- establish an initial product backlog
+- identify candidate major functionalities
 
-{Sprint 2 with mile stones}
+Sprint 1
 
-{Sprint 3 with mile stones}
+- a strategic BPMN model representing the enterprise
+- analysis of major business processes and organisational responsibilities
+- identification and scoping of the two candidate major functionalities
+- an initial product backlog and sprint plan
+- effective use of the GitHub/GitLab repository
+- clear evidence of group activity and contribution
 
-## Involment team 
+Sprint 2
+
+- completed i* Strategic Dependency (SD) model
+- completed i* Strategic Rationale (SR) model
+- two detailed operational BPMN models for the agreed major functionalities
+- clear traceability between i*, strategic BPMN and operational BPMN
+- initial executable Camunda processes
+- Camunda user tasks and Forms
+- initial service-task implementation where appropriate
+- process variables, gateways and business logic
+- continued iterative development evidenced through GitHub/GitLab
+
+Sprint 3
+
+- completed end-to-end execution of both operational processes in Camunda
+- effective Camunda Forms and user interaction
+- service tasks and automated business logic
+- service, interface and process integration
+- process variables and data flow
+- alternative and exception flows where applicable
+- interaction with relevant users, components and external services
+- consistency between i*, strategic BPMN, operational BPMN and implementation
+- readiness of Task 1 components for integration into Task 2
+- relevant legal, ethical, social and professional considerations
+- a complete and auditable GitHub/GitLab repository
+
+
 
 
