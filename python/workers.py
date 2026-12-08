@@ -535,10 +535,12 @@ async def send_payment_for_validation(job: ConnectedJobContext) -> dict[str, obj
     # Here you would typically send the payment details to a payment service for validation
     # Example: validation_result = send_payment_to_service(order_id, payment_details)
     validation_result = True  # Placeholder validation result
+    
 
     job.log.info(f"Payment validation result for order {order_id}: {validation_result}")
     return {
         "paymentValidated": validation_result,
+        "currentProducerIndex": 0, # set 
         "message": "Payment validation completed."
     }
 
@@ -551,18 +553,27 @@ async def calculate_market_commission(job: ConnectedJobContext) -> dict[str, obj
 
     # Use the order total from the job variables, or look it up from the order
     variables = _job_variables(job)
-    order_total = variables.get("orderTotal")
+    selected_producer = variables.get("selectedProducer", {})
+    if not isinstance(selected_producer, dict):
+        raise ValueError("selectedProducer must be an object.")
+    order_total = selected_producer.get("producerTotal", 0.0)
     if order_total is None:
-        order_total = db.get_order(variables["orderId"])["total"]
-
+        raise ValueError("selectedProducer must have a producerTotal.")
+    
     # Calculate the marketplace commission (5% of the order total)
     commission_amount = db.calculate_commission(order_total)
 
+    # Subtract the commission from the order total to get the amount to pay to the producer
+    new_total = order_total - commission_amount
+    variables["selectedProducer"]["producerTotal"] = new_total
     job.log.info(f"Marketplace commission calculated: {commission_amount} for order total: {order_total}")
+    job.log.info(f"After Marketplace Commission: Producer Total: {new_total}" )
     return {
         "commissionAmount": commission_amount,
+        "selectedProducer": selected_producer,
         "message": "Marketplace commission calculated successfully."
     }
+
 
 
 # increment-producer-index
@@ -591,7 +602,6 @@ async def increment_producer_index(job: ConnectedJobContext) -> dict[str, object
         "message": "Producer index incremented successfully."
     }
 
-
 # pay-single-producer
 async def pay_single_producer(job: ConnectedJobContext) -> dict[str, object]:
     job.log.info(
@@ -600,18 +610,29 @@ async def pay_single_producer(job: ConnectedJobContext) -> dict[str, object]:
 
     # Retrieve the producer ID and payment amount from the job variables
     variables = _job_variables(job)
-    producer_id = variables.get("producerId", "")
-    payment_amount = variables.get("paymentAmount", 0.0)
+    selected_producer = variables.get("selectedProducer", {})
+    if not isinstance(selected_producer, dict):
+        raise ValueError("selectedProducer must be an object.")
+
+    producer_id = selected_producer.get("producerId")
+    if producer_id is None:
+        raise ValueError("selectedProducer must have a producerId.")
+
+    payment_amount = selected_producer.get("producerTotal", 0.0)
+    if payment_amount is None:
+        raise ValueError("selectedProducer must have a producerTotal.")
 
     # Here you would typically process the payment to the producer
     # Example: payment_result = process_payment_to_producer(producer_id, payment_amount)
     payment_result = True  # Placeholder payment result
 
-    job.log.info(f"Payment result for producer {producer_id}: {payment_result}")
+    job.log.info(f"Payment of {payment_amount} for producer {producer_id}: {payment_result}")
     return {
         "paymentResult": payment_result,
         "message": "Payment to producer processed successfully."
     }
+
+    
 
 
 # create-financial-audit
@@ -620,19 +641,29 @@ async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
         f"Processing create-financial-audit job: {job.job_key}"
     )
 
-    # Retrieve the order ID from the job variables
-    order_id = _job_variables(job).get("orderId", "")
+    # Retrieve the amount paid from current selected producer in the job variables
+    variables = _job_variables(job)
+    auditCreated = variables.get("auditCreated", False)
+    if not isinstance(auditCreated, bool):
+        raise ValueError("auditCreated must be a boolean.")
+    else:
+        variables["auditCreated"] = False # This prevents false positives in the audit creation process during the loop
 
-    # Look up the order so the audit uses its reference and database total
-    order = db.get_order(order_id)
 
+    selected_producer = variables.get("selectedProducer", {})
+    if not isinstance(selected_producer, dict):
+        raise ValueError("selectedProducer must be an object.")
+    payment_amount = selected_producer.get("producerTotal", 0.0)
+    if payment_amount is None:
+        raise ValueError("selectedProducer must have a producerTotal.")
+    order_reference = variables.get("orderReference", "")
     # Record a Payment audit and a Commission audit for the order
     audit_ids = db.record_order_payment_audits(
-        order_reference=order["order_reference"],
-        order_total=order["total"],
+        order_reference=order_reference,
+        order_total=payment_amount,
     )
 
-    job.log.info(f"Financial audit created for order {order_id}: {audit_ids}")
+    job.log.info(f"Financial audit created for order {order_reference}: {audit_ids}")
     return {
         "auditCreated": True,
         "paymentAuditId": audit_ids["paymentAuditId"],
@@ -665,7 +696,7 @@ async def select_producer_index(job: ConnectedJobContext) -> dict[str, object]:
 
     # Retrieve the list of producers from the job variables
     variables = _job_variables(job)
-    producers = variables.get("producers", [])
+    producers = variables.get("producerOrders", [])
     if not isinstance(producers, list) or not producers:
         raise ValueError("producers must be a non-empty list.")
 
@@ -858,6 +889,8 @@ async def notify_customer_order_confirmed(
         "orderConfirmationSent": True,
         "orderTotal": round(order_total, 2)
     }
+
+
 
 
 def register_workers(client: CamundaAsyncClient) -> None:
@@ -1073,3 +1106,7 @@ def register_workers(client: CamundaAsyncClient) -> None:
         ),
         callback=notify_customer_order_confirmed,
     )
+
+
+
+
