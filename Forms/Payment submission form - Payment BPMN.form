@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "5c6bc82"
+    "version": "ea0e7cd"
   },
   "schemaVersion": 19,
   "id": "Form_1mrc6jb",
@@ -18,27 +18,15 @@
       }
     },
     {
-      "label": "Order ID",
-      "type": "textfield",
+      "computeOn": "change",
+      "type": "expression",
       "layout": {
-        "row": "Row_1x6y797",
-        "columns": 14
-      },
-      "id": "Field_0864a1k",
-      "key": "orderID",
-      "readonly": true
-    },
-    {
-      "label": "Multi-Producer Order",
-      "type": "checkbox",
-      "layout": {
-        "row": "Row_1x6y797",
+        "row": "Row_0nhd627",
         "columns": null
       },
-      "id": "Field_1fza73b",
-      "key": "isMultiProducerOrder",
-      "disabled": false,
-      "readonly": true
+      "id": "Field_1ejbul9",
+      "key": "expression_zw9pic",
+      "expression": "=today().month"
     },
     {
       "label": "Cardholder Name",
@@ -60,8 +48,8 @@
       "key": "cardNumber",
       "validate": {
         "required": true,
-        "minLength": 13,
-        "maxLength": 19
+        "pattern": "^(\\d{4}\\s?){3}\\d{4}$",
+        "patternErrorMessage": "Number must be in format xxxx xxxx xxxx xxxx or xxxxxxxxxxxxxxxx"
       },
       "layout": {
         "row": "row_card_number",
@@ -72,51 +60,51 @@
       "label": "Expiration Month",
       "values": [
         {
-          "label": "01 - January",
+          "label": "January",
           "value": "01"
         },
         {
-          "label": "02 - February",
+          "label": "February",
           "value": "02"
         },
         {
-          "label": "03 - March",
+          "label": "March",
           "value": "03"
         },
         {
-          "label": "04 - April",
+          "label": "April",
           "value": "04"
         },
         {
-          "label": "05 - May",
+          "label": "May",
           "value": "05"
         },
         {
-          "label": "06 - June",
+          "label": "June",
           "value": "06"
         },
         {
-          "label": "07 - July",
+          "label": "July",
           "value": "07"
         },
         {
-          "label": "08 - August",
+          "label": "August",
           "value": "08"
         },
         {
-          "label": "09 - September",
+          "label": "September",
           "value": "09"
         },
         {
-          "label": "10 - October",
+          "label": "October",
           "value": "10"
         },
         {
-          "label": "11 - November",
+          "label": "November",
           "value": "11"
         },
         {
-          "label": "12 - December",
+          "label": "December",
           "value": "12"
         }
       ],
@@ -133,48 +121,6 @@
     },
     {
       "label": "Expiration Year",
-      "values": [
-        {
-          "label": "2024",
-          "value": "2024"
-        },
-        {
-          "label": "2025",
-          "value": "2025"
-        },
-        {
-          "label": "2026",
-          "value": "2026"
-        },
-        {
-          "label": "2027",
-          "value": "2027"
-        },
-        {
-          "label": "2028",
-          "value": "2028"
-        },
-        {
-          "label": "2029",
-          "value": "2029"
-        },
-        {
-          "label": "2030",
-          "value": "2030"
-        },
-        {
-          "label": "2031",
-          "value": "2031"
-        },
-        {
-          "label": "2032",
-          "value": "2032"
-        },
-        {
-          "label": "2033",
-          "value": "2033"
-        }
-      ],
       "type": "select",
       "id": "Select_exp_year",
       "key": "expirationYear",
@@ -184,7 +130,8 @@
       "layout": {
         "row": "row_expiry_cvv",
         "col": 5
-      }
+      },
+      "valuesExpression": "=for year in [today().year..today().year + 10]\nreturn {\n  \"label\": string(year),\n  \"value\": string(year)\n}"
     },
     {
       "label": "CVV/CVC",
@@ -193,8 +140,8 @@
       "key": "cvv",
       "validate": {
         "required": true,
-        "minLength": 3,
-        "maxLength": 4
+        "pattern": "^\\d{3,4}$",
+        "patternErrorMessage": "Must be maximum length of 4"
       },
       "layout": {
         "row": "row_expiry_cvv",
@@ -208,7 +155,9 @@
       "key": "billingZip",
       "description": "Required for verification",
       "validate": {
-        "required": true
+        "required": true,
+        "pattern": "^[A-Za-z]{1,2}[0-9][0-9A-Za-z]?\\s?[0-9][A-Za-z]{2}$",
+        "patternErrorMessage": "Must match the format XXX XXX or XXXX XXX"
       },
       "layout": {
         "row": "row_billing",
@@ -223,6 +172,9 @@
       "layout": {
         "row": "row_submit",
         "col": 16
+      },
+      "conditional": {
+        "hide": "=expirationMonth = null\nor expirationYear = null\nor expirationMonth = \"\"\nor expirationYear = \"\"\nor number(expirationYear) < today().year\nor (\n  number(expirationYear) = today().year\n  and number(expirationMonth) < today().month\n)"
       }
     }
   ],

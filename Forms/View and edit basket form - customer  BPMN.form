@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "605227b"
+    "version": "ea0e7cd"
   },
   "schemaVersion": 19,
   "id": "Form_1mm1329",
@@ -32,7 +32,7 @@
           "disabled": false,
           "readonly": true
         },
-                {
+        {
           "label": "Product ID",
           "type": "textfield",
           "layout": {
@@ -98,7 +98,8 @@
           "readonly": true,
           "appearance": {
             "prefixAdorner": "£"
-          }
+          },
+          "serializeToString": false
         },
         {
           "label": "Quantity",
@@ -107,7 +108,8 @@
           "key": "quantity",
           "validate": {
             "required": true,
-            "min": 1
+            "min": 1,
+            "max": "=this.availableQuantity"
           },
           "layout": {
             "row": "Row_1yo3ih2",

@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "5c6bc82"
+    "version": "ea0e7cd"
   },
   "schemaVersion": 19,
   "id": "Form_1yartcv",
@@ -27,7 +27,7 @@
       "id": "Field_0c387d0"
     },
     {
-      "label": "YES?",
+      "label": "Continue Order?",
       "type": "checkbox",
       "layout": {
         "row": "Row_04tu80x",
@@ -36,16 +36,6 @@
       "id": "Field_0r89ewl",
       "key": "continueOrder",
       "defaultValue": true
-    },
-    {
-      "label": "NO?",
-      "type": "checkbox",
-      "layout": {
-        "row": "Row_0rrf722",
-        "columns": null
-      },
-      "id": "Field_0kv2nga",
-      "key": "checkbox_psabhe"
     },
     {
       "label": "Submit",
