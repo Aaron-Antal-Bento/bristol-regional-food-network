@@ -1,0 +1,50 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "ffa5534"
+  },
+  "schemaVersion": 19,
+  "id": "customer-login-1xrlyc2",
+  "components": [
+    {
+      "label": "Name",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0f4uw58",
+        "columns": null
+      },
+      "id": "Field_1mpnseu",
+      "key": "customerName",
+      "validate": {
+        "required": true
+      }
+    },
+    {
+      "label": "Email",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_06cbq6l",
+        "columns": null
+      },
+      "id": "Field_10i0qpf",
+      "key": "customerEmail",
+      "validate": {
+        "required": true
+      },
+      "description": "Use your UWE email to automatically get forms assigned to you."
+    },
+    {
+      "label": "Login",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "Row_0p341t3",
+        "columns": null
+      },
+      "id": "Field_13y1lee"
+    }
+  ],
+  "type": "default"
+}

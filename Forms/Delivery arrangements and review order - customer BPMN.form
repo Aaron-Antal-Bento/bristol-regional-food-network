@@ -3,7 +3,7 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "ea0e7cd"
+    "version": "ffa5534"
   },
   "schemaVersion": 19,
   "id": "Form_04rrac7",
@@ -124,7 +124,7 @@
           "validate": {
             "required": true,
             "pattern": "^[A-Z0-9][A-Z0-9\\s-]{1,10}[A-Z0-9]$",
-            "patternErrorMessage": "Must be a valid postcode"
+            "patternErrorMessage": "Postcode must only contain uppercase letters and numbers."
           },
           "layout": {
             "row": "Row_0wc665b",

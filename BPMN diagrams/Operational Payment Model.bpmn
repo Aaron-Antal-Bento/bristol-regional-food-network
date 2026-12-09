@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="ea0e7cd" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="ffa5534" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
   <bpmn:collaboration id="Collaboration_0xxbu7y" name="Operational Payment Functionality">
     <bpmn:participant id="Participant_0oev6ew" name="Marketplace" processRef="Process_eqcbw2m" />
     <bpmn:participant id="Participant_0i7ol5i" name="External Payment Service - Blackbox pool">
@@ -62,7 +62,7 @@
         <zeebe:properties>
           <zeebe:property name="camundaModeler:exampleOutputJson" value="{&#34;cardholderName&#34;:&#34;John Smith&#34;,&#34;cardNumber&#34;:&#34;1111 1111 1111 1111&#34;,&#34;expirationMonth&#34;:&#34;03&#34;,&#34;expirationYear&#34;:&#34;2027&#34;,&#34;cvv&#34;:&#34;333&#34;,&#34;billingZip&#34;:&#34;BS34 8GR&#34;}" />
         </zeebe:properties>
-        <zeebe:assignmentDefinition candidateGroups="Group6DESDCustomer" />
+        <zeebe:assignmentDefinition assignee="=customerEmail" candidateGroups="Group6DESDCustomer" />
         <zeebe:ioMapping>
           <zeebe:output source="=0" target="currentProducerIndex" />
         </zeebe:ioMapping>
@@ -76,12 +76,12 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_1yartcv" />
-        <zeebe:assignmentDefinition candidateGroups="Group6DESDCustomer" />
+        <zeebe:assignmentDefinition assignee="=customerEmail" candidateGroups="Group6DESDCustomer" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1slsxdh</bpmn:incoming>
       <bpmn:outgoing>Flow_0ak4z4c</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:exclusiveGateway id="Gateway_1rqaajy" name="Does Customer Want To Try Again">
+    <bpmn:exclusiveGateway id="Gateway_1rqaajy" name="Does Customer Want To Try Again?">
       <bpmn:incoming>Flow_0ak4z4c</bpmn:incoming>
       <bpmn:outgoing>Flow_08m00mt</bpmn:outgoing>
       <bpmn:outgoing>Flow_14bhnn3</bpmn:outgoing>
@@ -134,7 +134,7 @@
       <bpmn:incoming>Flow_03knuga</bpmn:incoming>
       <bpmn:outgoing>Flow_12yvnk7</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Gateway_12saajz" name="Was database addition successful">
+    <bpmn:exclusiveGateway id="Gateway_12saajz" name="Was database addition successful?">
       <bpmn:incoming>Flow_1qc7jed</bpmn:incoming>
       <bpmn:outgoing>Flow_1yji57i</bpmn:outgoing>
       <bpmn:outgoing>Flow_03knuga</bpmn:outgoing>
@@ -150,7 +150,7 @@
         <bpmn:targetRef>DataStoreReference_01s71ir</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Gateway_0d010lj" name="Was Producer Payment Successful">
+    <bpmn:exclusiveGateway id="Gateway_0d010lj" name="Was Producer Payment Successful?">
       <bpmn:incoming>Flow_1oq7exm</bpmn:incoming>
       <bpmn:outgoing>Flow_0kwixvo</bpmn:outgoing>
       <bpmn:outgoing>Flow_0ubdepr</bpmn:outgoing>
@@ -188,11 +188,11 @@
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=(count(producerOrders) &gt; currentProducerIndex)</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_03knuga" name="Yes" sourceRef="Gateway_12saajz" targetRef="Activity_0u0svtb">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=auditCreated</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=if (auditCreated = true) then true else false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1qc7jed" sourceRef="Activity_0e0b94z" targetRef="Gateway_12saajz" />
     <bpmn:sequenceFlow id="Flow_1yji57i" name="No" sourceRef="Gateway_12saajz" targetRef="Activity_0e0b94z">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=auditCreated</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=if (auditCreated = false) then true else false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0ubdepr" name="Yes" sourceRef="Gateway_0d010lj" targetRef="Activity_0e0b94z">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=if paymentResult = true then true else false</bpmn:conditionExpression>
@@ -250,7 +250,7 @@
       <bpmndi:BPMNShape id="Gateway_1rqaajy_di" bpmnElement="Gateway_1rqaajy" isMarkerVisible="true">
         <dc:Bounds x="705" y="385" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="685" y="444.5" width="90" height="27" />
+          <dc:Bounds x="692" y="445" width="77" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_16277im_di" bpmnElement="Activity_16277im">
@@ -446,6 +446,10 @@
         <dc:Bounds x="160" y="1190" width="1030" height="60" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0jxv5dm_di" bpmnElement="DataOutputAssociation_0jxv5dm">
+        <di:waypoint x="1620" y="970" />
+        <di:waypoint x="1620" y="1035" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0wy13dt_di" bpmnElement="Flow_0wy13dt">
         <di:waypoint x="218" y="740" />
         <di:waypoint x="218" y="1190" />
@@ -454,10 +458,6 @@
         <di:waypoint x="1270" y="970" />
         <di:waypoint x="1270" y="1220" />
         <di:waypoint x="1190" y="1220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataOutputAssociation_0jxv5dm_di" bpmnElement="DataOutputAssociation_0jxv5dm">
-        <di:waypoint x="1620" y="970" />
-        <di:waypoint x="1620" y="1035" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
