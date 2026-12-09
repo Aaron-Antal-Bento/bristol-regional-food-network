@@ -632,8 +632,6 @@ async def pay_single_producer(job: ConnectedJobContext) -> dict[str, object]:
         "message": "Payment to producer processed successfully."
     }
 
-    
-
 
 # create-financial-audit
 async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
@@ -653,6 +651,9 @@ async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
     selected_producer = variables.get("selectedProducer", {})
     if not isinstance(selected_producer, dict):
         raise ValueError("selectedProducer must be an object.")
+    producer_id = selected_producer.get("producerId")
+    if isinstance(producer_id, bool) or not isinstance(producer_id, int):
+        raise ValueError("selectedProducer must have an integer producerId.")
     payment_amount = selected_producer.get("producerTotal", 0.0)
     if payment_amount is None:
         raise ValueError("selectedProducer must have a producerTotal.")
@@ -661,6 +662,7 @@ async def create_financial_audit(job: ConnectedJobContext) -> dict[str, object]:
     audit_ids = db.record_order_payment_audits(
         order_reference=order_reference,
         order_total=payment_amount,
+        producer_id=producer_id,
     )
 
     job.log.info(f"Financial audit created for order {order_reference}: {audit_ids}")

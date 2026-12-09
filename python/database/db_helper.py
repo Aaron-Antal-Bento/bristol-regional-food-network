@@ -695,6 +695,7 @@ def _insert_financial_audit(
     description: str | None,
     performed_by: str,
     currency: str,
+    producer_id: int | None,
 ) -> int:
     if status not in AUDIT_STATUSES:
         raise ValueError(f"Status must be one of {AUDIT_STATUSES}.")
@@ -702,9 +703,9 @@ def _insert_financial_audit(
         """
         INSERT INTO financial_audits (
             transaction_reference, audit_type, amount, currency,
-            status, description, performed_by
+            status, description, performed_by, producer_id
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             reference,
@@ -714,6 +715,7 @@ def _insert_financial_audit(
             status,
             description,
             performed_by,
+            producer_id,
         ),
     )
     return cursor.lastrowid
@@ -724,6 +726,8 @@ def record_order_payment_audits(
     order_total: float,
     performed_by: str = "system",
     status: str = "Approved",
+    *,
+    producer_id: int | None = None,
 ) -> dict[str, int]:
     """
     Convenience for the create-financial-audit worker: writes a Payment record
@@ -739,6 +743,7 @@ def record_order_payment_audits(
             f"Customer payment recorded for order {order_reference}",
             performed_by,
             "GBP",
+            producer_id,
         )
         commission_id = _insert_financial_audit(
             conn,
@@ -749,5 +754,6 @@ def record_order_payment_audits(
             f"Marketplace commission recorded for order {order_reference}",
             performed_by,
             "GBP",
+            producer_id,
         )
     return {"paymentAuditId": payment_id, "commissionAuditId": commission_id}

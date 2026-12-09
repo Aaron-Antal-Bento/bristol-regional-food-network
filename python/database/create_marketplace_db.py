@@ -227,6 +227,7 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                     CHECK (status IN ('Pending', 'Approved', 'Rejected')),
                 description TEXT,
                 performed_by TEXT NOT NULL,
+                producer_id INTEGER REFERENCES producers(id),
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
@@ -248,6 +249,8 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 ON financial_audits(audit_type);
             CREATE INDEX idx_audits_status
                 ON financial_audits(status);
+            CREATE INDEX idx_audits_producer
+                ON financial_audits(producer_id);
 
             CREATE VIEW available_products AS
             SELECT
