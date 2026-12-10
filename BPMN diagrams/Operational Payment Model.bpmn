@@ -185,7 +185,7 @@
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_12yvnk7" sourceRef="Activity_0u0svtb" targetRef="Gateway_1m22e15" />
     <bpmn:sequenceFlow id="Flow_0on5myk" name="No" sourceRef="Gateway_1m22e15" targetRef="Activity_0uke6ay">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=(count(producerOrders) &gt; currentProducerIndex)</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=(count(producerOrders) &lt; currentProducerIndex)</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_03knuga" name="Yes" sourceRef="Gateway_12saajz" targetRef="Activity_0u0svtb">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=if (auditCreated = true) then true else false</bpmn:conditionExpression>
