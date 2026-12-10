@@ -3,191 +3,177 @@
   "executionPlatformVersion": "8.10.0",
   "exporter": {
     "name": "Camunda Web Modeler",
-    "version": "8e29e09"
+    "version": "ffa5534"
   },
   "schemaVersion": 19,
   "id": "Form_04rrac7",
   "components": [
     {
-      "text": "### Customer Information",
-      "type": "text",
-      "id": "Heading_customer_info",
-      "layout": {
-        "row": "row_h1",
-        "col": 16
-      }
-    },
-    {
-      "label": "Customer Name",
-      "type": "textfield",
-      "id": "CustomerName",
-      "key": "customerName",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_cust_1",
-        "col": 8
-      }
-    },
-    {
-      "label": "Email Address",
-      "type": "textfield",
-      "id": "EmailAddress",
-      "key": "emailAddress",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_cust_1",
-        "col": 8
-      }
-    },
-    {
-      "label": "Phone Number",
-      "type": "textfield",
-      "id": "PhoneNumber",
-      "key": "phoneNumber",
-      "layout": {
-        "row": "row_cust_2",
-        "col": 16
-      }
-    },
-    {
-      "text": "### Shipping Information",
-      "type": "text",
-      "id": "Heading_shipping_info",
-      "layout": {
-        "row": "row_h2",
-        "col": 16
-      }
-    },
-    {
-      "label": "Recipient Name",
-      "type": "textfield",
-      "id": "RecipientName",
-      "key": "recipientName",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_ship_1",
-        "col": 16
-      }
-    },
-    {
-      "label": "Street Address",
-      "type": "textfield",
-      "id": "ShippingStreet",
-      "key": "shippingStreet",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_ship_2",
-        "col": 16
-      }
-    },
-    {
-      "label": "City",
-      "type": "textfield",
-      "id": "ShippingCity",
-      "key": "shippingCity",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_ship_3",
-        "col": 6
-      }
-    },
-    {
-      "label": "State/Province",
-      "type": "textfield",
-      "id": "ShippingState",
-      "key": "shippingState",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_ship_3",
-        "col": 5
-      }
-    },
-    {
-      "label": "Postal Code",
-      "type": "textfield",
-      "id": "ShippingPostalCode",
-      "key": "shippingPostalCode",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_ship_3",
-        "col": 5
-      }
-    },
-    {
-      "label": "Country",
-      "values": [
+      "label": "Customer Information",
+      "components": [
         {
-          "label": "United States",
-          "value": "US"
+          "label": "Customer Name",
+          "type": "textfield",
+          "id": "CustomerName",
+          "key": "customerName",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_1s7zzb1",
+            "col": 8
+          }
         },
         {
-          "label": "Canada",
-          "value": "CA"
+          "label": "Email Address",
+          "type": "textfield",
+          "id": "EmailAddress",
+          "key": "emailAddress",
+          "validate": {
+            "required": true,
+            "validationType": "email"
+          },
+          "layout": {
+            "row": "Row_1s7zzb1",
+            "col": 8
+          }
         },
         {
-          "label": "United Kingdom",
-          "value": "GB"
-        },
-        {
-          "label": "Germany",
-          "value": "DE"
+          "label": "Phone Number",
+          "type": "textfield",
+          "id": "PhoneNumber",
+          "key": "phoneNumber",
+          "layout": {
+            "row": "Row_1mxk495",
+            "col": 16
+          },
+          "validate": {
+            "validationType": "phone"
+          }
         }
       ],
-      "type": "select",
-      "id": "ShippingCountry",
-      "key": "shippingCountry",
-      "validate": {
-        "required": true
-      },
+      "showOutline": true,
+      "type": "group",
       "layout": {
-        "row": "row_ship_4",
-        "col": 8
-      }
+        "row": "Row_1tnbcsg",
+        "columns": null
+      },
+      "id": "Field_1ed764x",
+      "path": "customerInfo"
     },
     {
-      "label": "Shipping Method",
-      "values": [
+      "label": "Shipping Information",
+      "components": [
         {
-          "label": "Standard Delivery",
-          "value": "standard"
+          "label": "Recipient Name",
+          "type": "textfield",
+          "id": "RecipientName",
+          "key": "recipientName",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_0xzzw2p",
+            "col": 16
+          }
         },
         {
-          "label": "Express Delivery",
-          "value": "express"
+          "label": "Street Address",
+          "type": "textfield",
+          "id": "ShippingStreet",
+          "key": "shippingStreet",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_1qknc3f",
+            "col": 16
+          }
         },
         {
-          "label": "Collection",
-          "value": "collection"
+          "label": "Town/City",
+          "type": "textfield",
+          "id": "ShippingCity",
+          "key": "shippingCity",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_0ptq4ew",
+            "col": 6
+          }
+        },
+        {
+          "label": "State/Province",
+          "type": "textfield",
+          "id": "ShippingState",
+          "key": "shippingState",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_0ptq4ew",
+            "col": 5
+          }
+        },
+        {
+          "label": "Postal Code",
+          "type": "textfield",
+          "id": "ShippingPostalCode",
+          "key": "shippingPostalCode",
+          "validate": {
+            "required": true,
+            "pattern": "^[A-Z0-9][A-Z0-9\\s-]{1,10}[A-Z0-9]$",
+            "patternErrorMessage": "Postcode must only contain uppercase letters and numbers."
+          },
+          "layout": {
+            "row": "Row_0wc665b",
+            "col": 5
+          }
+        },
+        {
+          "label": "Country",
+          "values": [
+            {
+              "label": "United States",
+              "value": "US"
+            },
+            {
+              "label": "Canada",
+              "value": "CA"
+            },
+            {
+              "label": "United Kingdom",
+              "value": "GB"
+            },
+            {
+              "label": "Germany",
+              "value": "DE"
+            }
+          ],
+          "type": "select",
+          "id": "ShippingCountry",
+          "key": "shippingCountry",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_0wc665b",
+            "col": 8
+          }
         }
       ],
-      "type": "select",
-      "id": "ShippingMethod",
-      "key": "shippingMethod",
-      "validate": {
-        "required": true
-      },
+      "showOutline": true,
+      "type": "group",
       "layout": {
-        "row": "row_ship_4",
-        "col": 8
+        "row": "Row_0njv4fv",
+        "columns": null
       },
-      "defaultValue": "standard"
+      "id": "Field_0vsy6tq",
+      "path": "shippingInfo"
     },
     {
-      "text": "### Order Details",
+      "text": "### Order Summary",
       "type": "text",
       "id": "Heading_order_items",
       "layout": {
@@ -255,6 +241,14 @@
             "columns": null
           },
           "id": "Field_1839nxo"
+        },
+        {
+          "type": "separator",
+          "layout": {
+            "row": "Row_1h3huzp",
+            "columns": null
+          },
+          "id": "Field_1gjct9m"
         }
       ],
       "showOutline": true,
@@ -270,13 +264,58 @@
       "path": "customerBasket"
     },
     {
-      "text": "### Order Summary & Pricing",
-      "type": "text",
-      "id": "Heading_order_summary",
+      "label": "Delivery Options",
+      "components": [
+        {
+          "label": "Produce Name",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_1plasnl",
+            "columns": null
+          },
+          "id": "Field_0ao0t41",
+          "key": "name",
+          "disabled": false,
+          "readonly": true
+        },
+        {
+          "label": "Producer ID",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_1plasnl",
+            "columns": null
+          },
+          "id": "Field_0i0awyp",
+          "key": "id",
+          "readonly": true
+        },
+        {
+          "label": "Arrangement",
+          "type": "radio",
+          "layout": {
+            "row": "Row_1plasnl",
+            "columns": null
+          },
+          "id": "Field_11cqb6u",
+          "key": "selectedOption",
+          "valuesExpression": "=this.fulfilmentOptions",
+          "validate": {
+            "required": true
+          }
+        }
+      ],
+      "showOutline": true,
+      "isRepeating": true,
+      "allowAddRemove": false,
+      "defaultRepetitions": 1,
+      "type": "dynamiclist",
       "layout": {
-        "row": "row_h6",
-        "col": 16
-      }
+        "row": "Row_19coxgf",
+        "columns": null
+      },
+      "id": "Field_0p1o8e2",
+      "path": "deliverySelection",
+      "disableCollapse": true
     },
     {
       "computeOn": "change",
@@ -308,40 +347,53 @@
       }
     },
     {
-      "label": "I accept the Terms and Conditions",
-      "type": "checkbox",
-      "id": "TermsAccepted",
-      "key": "termsAccepted",
-      "validate": {
-        "required": true
+      "label": "Preferences",
+      "components": [
+        {
+          "label": "I accept the Terms and Conditions",
+          "type": "checkbox",
+          "id": "TermsAccepted",
+          "key": "termsAccepted",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_040l98i",
+            "col": 16
+          }
+        },
+        {
+          "label": "I acknowledge the Privacy Policy",
+          "type": "checkbox",
+          "id": "PrivacyPolicyAcknowledged",
+          "key": "privacyPolicyAcknowledged",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_05k6pfz",
+            "col": 16
+          }
+        },
+        {
+          "label": "I want to receive marketing updates and promotions",
+          "type": "checkbox",
+          "id": "MarketingOptIn",
+          "key": "marketingOptIn",
+          "layout": {
+            "row": "Row_08319wg",
+            "col": 16
+          }
+        }
+      ],
+      "showOutline": false,
+      "type": "group",
+      "layout": {
+        "row": "Row_1mcmiri",
+        "columns": null
       },
-      "layout": {
-        "row": "row_terms_1",
-        "col": 16
-      }
-    },
-    {
-      "label": "I acknowledge the Privacy Policy",
-      "type": "checkbox",
-      "id": "PrivacyPolicyAcknowledged",
-      "key": "privacyPolicyAcknowledged",
-      "validate": {
-        "required": true
-      },
-      "layout": {
-        "row": "row_terms_2",
-        "col": 16
-      }
-    },
-    {
-      "label": "I want to receive marketing updates and promotions",
-      "type": "checkbox",
-      "id": "MarketingOptIn",
-      "key": "marketingOptIn",
-      "layout": {
-        "row": "row_terms_3",
-        "col": 16
-      }
+      "id": "Field_08uz5xz",
+      "path": "selectedPrefrences"
     },
     {
       "label": "Proceed to payment?",
@@ -363,6 +415,16 @@
       "id": "Field_0l5kugi",
       "key": "confirmPayment",
       "defaultValue": "true"
+    },
+    {
+      "label": "Continue",
+      "action": "submit",
+      "type": "button",
+      "layout": {
+        "row": "row_btn",
+        "columns": null
+      },
+      "id": "Field_0uyq2vs"
     }
   ],
   "generated": true,

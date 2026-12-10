@@ -5,3 +5,4 @@ __pycache__/
 *-env.sh
 credentials*.sh
 credentials*.ps1
+*.sqlite

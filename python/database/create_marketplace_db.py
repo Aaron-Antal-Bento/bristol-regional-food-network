@@ -129,26 +129,6 @@ PRODUCER_BY_CATEGORY = {
 }
 
 
-# Mock audit entries. These are illustrative records, not real financial data.
-# Fields: reference, type, amount, currency, status, description, performed_by
-FINANCIAL_AUDITS = [
-    ("PAY-1001", "Payment", 24.85, "GBP", "Approved",
-     "Customer payment recorded for a marketplace order", "finance.admin"),
-    ("REF-1002", "Refund", 5.49, "GBP", "Approved",
-     "Refund issued for an unavailable product", "finance.admin"),
-    ("COM-1003", "Commission", 2.49, "GBP", "Approved",
-     "Marketplace commission recorded for a completed order", "system"),
-    ("ADJ-1004", "Stock Value Adjustment", -12.00, "GBP", "Approved",
-     "Inventory valuation adjustment following a stock check", "inventory.manager"),
-    ("PAY-1005", "Payment", 18.60, "GBP", "Pending",
-     "Payment awaiting reconciliation", "finance.assistant"),
-    ("REF-1006", "Refund", 3.20, "GBP", "Pending",
-     "Refund request awaiting review", "customer.support"),
-    ("COM-1007", "Commission", 1.86, "GBP", "Approved",
-     "Marketplace commission recorded for a completed order", "system"),
-]
-
-
 def create_database(database_path: Path = DATABASE_PATH) -> None:
     """Create the database schema and insert the mock data."""
     database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -247,6 +227,7 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                     CHECK (status IN ('Pending', 'Approved', 'Rejected')),
                 description TEXT,
                 performed_by TEXT NOT NULL,
+                producer_id INTEGER REFERENCES producers(id),
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
@@ -268,6 +249,8 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
                 ON financial_audits(audit_type);
             CREATE INDEX idx_audits_status
                 ON financial_audits(status);
+            CREATE INDEX idx_audits_producer
+                ON financial_audits(producer_id);
 
             CREATE VIEW available_products AS
             SELECT
@@ -340,14 +323,6 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, product_rows)
 
-        connection.executemany("""
-            INSERT INTO financial_audits (
-                transaction_reference, audit_type, amount, currency,
-                status, description, performed_by
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, FINANCIAL_AUDITS)
-
         connection.commit()
 
         product_count = connection.execute(
@@ -355,9 +330,6 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
         ).fetchone()[0]
         category_count = connection.execute(
             "SELECT COUNT(*) FROM categories"
-        ).fetchone()[0]
-        audit_count = connection.execute(
-            "SELECT COUNT(*) FROM financial_audits"
         ).fetchone()[0]
         producer_count = connection.execute(
             "SELECT COUNT(*) FROM producers"
@@ -370,7 +342,6 @@ def create_database(database_path: Path = DATABASE_PATH) -> None:
     print(f"Categories: {category_count}")
     print(f"Producers: {producer_count}")
     print(f"Products: {product_count}")
-    print(f"Financial audit records: {audit_count}")
     print(f"Total reserved quantity: {reserved_total}")
 
 
